@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><title>capture</title>
+<style>
+body{margin:0;overflow:hidden;cursor:crosshair;background:#000;user-select:none;font-family:'Segoe UI',sans-serif}
+#bar{display:none;position:fixed;gap:8px;align-items:center;background:rgba(20,24,34,.96);padding:8px 10px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.5);cursor:default}
+#bar button{background:#2a3142;color:#fff;border:0;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:14px}
+#bar button.on{background:#2b7fff}#bar #ok{background:#1fb86a}#bar #cancel{background:#d9473f}
+#bar input[type=color]{width:34px;height:30px;border:0;background:none;padding:0}
+#hint{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:rgba(20,24,34,.9);color:#fff;padding:10px 20px;border-radius:12px;font-size:15px;pointer-events:none}
+</style></head><body>
+<canvas id="c"></canvas><div id="hint">Выдели область · Esc — отмена</div>
+<div id="bar"><button id="pen" class="on">✏️ Рисовать</button><input type="color" id="col" value="#ff3b30"><input type="range" id="sz" min="1" max="24" value="4"><button id="undo">↩ Отменить</button><button id="ok">✔ Готово</button><button id="cancel">✖</button></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),bar=document.getElementById('bar');
+let W=innerWidth,H=innerHeight;c.width=W;c.height=H;
+const img=new Image();api.onShotImage(d=>{img.onload=draw;img.src=d});
+let state='select',sel=null,st=null,strokes=[],cur=null,pen=true;
+const stroke=(g,s,k)=>{g.strokeStyle=s.c;g.lineWidth=s.w*k;g.lineCap='round';g.lineJoin='round';g.beginPath();s.p.forEach((p,i)=>i?g.lineTo(p[0]*k,p[1]*k):g.moveTo(p[0]*k,p[1]*k));g.stroke()};
+function draw(){x.clearRect(0,0,W,H);x.drawImage(img,0,0,W,H);x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,W,H);
+ if(sel){x.save();x.beginPath();x.rect(sel.x,sel.y,sel.w,sel.h);x.clip();x.drawImage(img,0,0,W,H);strokes.forEach(s=>stroke(x,s,1));x.restore();
+  x.strokeStyle='#00e5ff';x.lineWidth=2;x.strokeRect(sel.x,sel.y,sel.w,sel.h)}}
+const inSel=p=>sel&&p[0]>=sel.x&&p[0]<=sel.x+sel.w&&p[1]>=sel.y&&p[1]<=sel.y+sel.h;
+c.onmousedown=e=>{const p=[e.clientX,e.clientY];
+ if(state==='edit'&&pen&&inSel(p)){cur={c:col.value,w:+sz.value,p:[p,p]};strokes.push(cur);return}
+ if(state==='edit'){state='select';strokes=[];bar.style.display='none'}
+ st=p;sel={x:p[0],y:p[1],w:0,h:0};document.getElementById('hint').style.display='none'};
+c.onmousemove=e=>{const p=[e.clientX,e.clientY];
+ if(cur){cur.p.push(p);draw();return}
+ if(state==='select'&&st&&e.buttons){sel={x:Math.min(st[0],p[0]),y:Math.min(st[1],p[1]),w:Math.abs(p[0]-st[0]),h:Math.abs(p[1]-st[1])};draw()}};
+c.onmouseup=()=>{if(cur){cur=null;return}
+ if(state==='select'&&st){st=null;if(sel.w<8||sel.h<8){sel=null;draw();return}
+  state='edit';bar.style.display='flex';let top=sel.y+sel.h+10;if(top>H-60)top=Math.max(sel.y-56,10);
+  bar.style.left=Math.max(10,Math.min(sel.x,W-480))+'px';bar.style.top=top+'px'}};
+pen_=document.getElementById('pen');pen_.onclick=()=>{pen=!pen;pen_.classList.toggle('on',pen);pen_.textContent=pen?'✏️ Рисовать':'⬚ Выделять'};
+undo.onclick=()=>{strokes.pop();draw()};
+cancel.onclick=()=>api.shotCancel();
+addEventListener('keydown',e=>{if(e.key==='Escape')api.shotCancel();if(e.ctrlKey&&e.key==='z'){strokes.pop();draw()}});
+ok.onclick=()=>{const k=img.naturalWidth/W,o=document.createElement('canvas');o.width=Math.round(sel.w*k);o.height=Math.round(sel.h*k);
+ const g=o.getContext('2d');g.drawImage(img,sel.x*k,sel.y*k,sel.w*k,sel.h*k,0,0,o.width,o.height);
+ g.save();g.translate(-sel.x*k,-sel.y*k);strokes.forEach(s=>stroke(g,s,k));g.restore();api.shotDone(o.toDataURL('image/png'))};
+</script></body></html>

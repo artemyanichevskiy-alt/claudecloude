@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Cloud Map</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:'Segoe UI',sans-serif}
+#wrap{position:absolute;inset:0;filter:drop-shadow(0 8px 16px rgba(0,0,0,.4))}
+#cloud{position:absolute;inset:0;clip-path:url(#cp);background:#dbeafe}
+#cloud iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0}
+.ui{position:absolute;z-index:5;-webkit-app-region:no-drag}
+#q{left:255px;top:92px;width:300px;display:flex;gap:4px}
+#q input{flex:1;min-width:0;border:0;border-radius:16px;padding:7px 12px;font-size:13px;background:rgba(255,255,255,.95);box-shadow:0 1px 6px rgba(0,0,0,.3);outline:none}
+#q button,#x{border:0;border-radius:16px;background:#2b7fff;color:#fff;cursor:pointer;padding:7px 11px;box-shadow:0 1px 6px rgba(0,0,0,.3)}
+#x{left:585px;top:128px;width:30px;height:30px;padding:0;border-radius:50%;background:#e0443a}
+#drag{left:50%;bottom:92px;transform:translateX(-50%);padding:6px 20px;border-radius:16px;background:rgba(30,58,138,.85);color:#fff;font-size:12px;cursor:move;-webkit-app-region:drag;user-select:none}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs><clipPath id="cp" clipPathUnits="objectBoundingBox">
+<rect x=".07" y=".5" width=".86" height=".38" rx=".17" ry=".19"/>
+<ellipse cx=".27" cy=".5" rx=".2" ry=".26"/><ellipse cx=".5" cy=".36" rx=".25" ry=".33"/><ellipse cx=".74" cy=".5" rx=".2" ry=".26"/>
+<ellipse cx=".14" cy=".68" rx=".12" ry=".2"/><ellipse cx=".86" cy=".68" rx=".12" ry=".2"/>
+</clipPath></defs></svg>
+<div id="wrap"><div id="cloud">
+<iframe id="f" allow="geolocation"></iframe>
+<form class="ui" id="q"><input id="qi" placeholder="Поиск на карте…"><button>🔍</button></form>
+<button class="ui" id="x" title="Закрыть">✕</button>
+<div class="ui" id="drag" style="-webkit-app-region:drag">☁ Тяни за меня</div>
+</div></div>
+<script>
+const f=document.getElementById('f');let lon=37.6177,lat=55.7558,have=false,text='';
+function url(){const p=new URLSearchParams({ll:lon+','+lat,z:'11',l:'map'});if(text)p.set('text',text);else if(have)p.set('pt',lon+','+lat+',pm2rdm');return 'https://yandex.ru/map-widget/v1/?'+p}
+function go(){f.src=url()}
+document.getElementById('q').onsubmit=e=>{e.preventDefault();text=document.getElementById('qi').value.trim();go()};
+document.getElementById('x').onclick=()=>api.closeMap();
+go();
+api.geoGet().then(r=>{if(r&&r.lat!=null){lon=r.lon;lat=r.lat;have=true;if(!text)go()}}).catch(()=>{});
+</script></body></html>

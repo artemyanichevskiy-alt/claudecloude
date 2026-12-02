@@ -1,0 +1,591 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>overlay</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:transparent;font-family:'Segoe UI',sans-serif;user-select:none}
+#fx{position:fixed;inset:0;pointer-events:none}
+#border{position:fixed;inset:0;pointer-events:none;display:none;box-sizing:border-box;border:var(--bw,6px) solid transparent;
+ background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00) border-box;background-size:300% 100%;animation:rb 4s linear infinite;
+ -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+#border.custom{background:var(--bc,#0ff);animation:none;box-shadow:inset 0 0 18px var(--bc,#0ff)}
+@keyframes rb{to{background-position:300% 0}}
+#cloud{position:fixed;top:6px;left:50%;transform:translateX(-50%);width:240px;height:72px;cursor:pointer;filter:drop-shadow(0 4px 8px rgba(0,0,0,.55));transition:transform .2s}
+#cloud{transform-origin:50% 0;transform:translateX(-50%) scale(var(--cs,1))}#cloud:hover{transform:translateX(-50%) scale(calc(var(--cs,1)*1.04))}
+#cloud svg{position:absolute;inset:0}
+#cloud .body{fill:url(#gd);stroke:#fff;stroke-width:2.5;stroke-linejoin:round}
+#cloud.dark .body{fill:url(#gd);stroke:#cfe8ff}
+.inner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px 30px 6px 30px;gap:9px;color:#fff}
+#compass{width:36px;height:36px;border-radius:50%;border:2px solid currentColor;position:relative;flex:none;opacity:.95}
+#compass b{position:absolute;top:-1px;left:50%;transform:translateX(-50%);font-size:7px}
+#arrow{position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(0deg)}
+#arrow::before{content:"";position:absolute;left:-3.5px;top:-14px;border:3.5px solid transparent;border-bottom:12px solid #ff5a36;border-top:0}
+#arrow::after{content:"";position:absolute;left:-1px;top:-3px;width:2px;height:15px;background:currentColor;border-radius:2px}
+#time{font-size:21px;font-weight:700;line-height:1}
+#wx{font-size:10px;margin-top:3px;white-space:nowrap}
+.ui{pointer-events:auto}
+#retrieve{position:fixed;bottom:70px;left:50%;transform:translateX(-50%) scale(.9);padding:14px 30px;border-radius:30px;font-size:18px;font-weight:600;color:#fff;background:linear-gradient(135deg,#2b7fff,#18c3ff);cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.4s}
+#retrieve.show{opacity:1;transform:translateX(-50%) scale(1);pointer-events:auto}
+#toast{position:fixed;top:-90px;left:50%;transform:translateX(-50%);background:rgba(20,24,34,.95);color:#fff;padding:14px 26px;border-radius:14px;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:top .5s cubic-bezier(.2,1.2,.4,1)}
+#toast.show{top:100px}
+#rec{position:fixed;top:14px;left:14px;display:none;align-items:center;gap:10px;background:rgba(20,24,34,.92);color:#fff;padding:8px 14px;border-radius:24px;font-size:14px}
+#rec i{width:10px;height:10px;border-radius:50%;background:#f33;animation:bl 1s infinite}
+#rec button{background:#f33;color:#fff;border:0;border-radius:14px;padding:5px 12px;cursor:pointer;font-weight:600}
+@keyframes bl{50%{opacity:.2}}
+#alarm{position:fixed;inset:0;display:none;z-index:50;overflow:hidden}#alarm.on{display:block}
+#abg{position:absolute;inset:0}#conf{position:absolute;inset:0;display:none;pointer-events:none}
+#clk{position:fixed;bottom:0;left:-300px;width:240px;height:300px;display:none}
+#bob{animation:bob .25s infinite alternate ease-in-out}@keyframes bob{to{transform:translateY(-14px)}}
+.leg{animation:runl .25s infinite alternate ease-in-out}.leg.r{animation-direction:alternate-reverse}
+@keyframes runl{from{transform:rotate(-32deg)}to{transform:rotate(32deg)}}
+.bell{animation:ring .1s infinite alternate}@keyframes ring{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.hand{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+#msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;text-align:center;color:#fff;transition:.45s cubic-bezier(.2,1.4,.4,1);text-shadow:0 4px 20px rgba(0,0,0,.5)}
+#msg.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#msg.shake .big{animation:shk .5s infinite}@keyframes shk{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+#msg .big{font-size:64px;font-weight:800}#mlabel{font-size:28px;margin:10px 0 26px}
+#msg button{font-size:20px;font-weight:700;border:0;border-radius:16px;padding:14px 28px;margin:0 8px;cursor:pointer}
+#snz{background:rgba(255,255,255,.25);color:#fff}#stp{background:#fff;color:#c62828}
+#notifs{position:fixed;display:flex;flex-direction:column;gap:10px;width:340px;z-index:40;pointer-events:none}
+#notifs.top-right{top:16px;right:16px}#notifs.top-left{top:16px;left:16px}
+#notifs.bottom-right{bottom:16px;right:16px;flex-direction:column-reverse}#notifs.bottom-left{bottom:16px;left:16px;flex-direction:column-reverse}
+.nt{background:rgba(24,28,40,.96);color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.45);display:flex;gap:12px;animation:ntin .35s cubic-bezier(.2,1.2,.4,1);cursor:pointer;transition:.3s}
+@keyframes ntin{from{opacity:0;transform:translateX(40px)}}
+.nt.out{opacity:0;transform:translateX(40px)}
+.nt .ic{font-size:26px}.nt b{display:block;font-size:14px}.nt small{color:#9fb0c8;font-size:11px}.nt p{margin:3px 0 0;font-size:13px;color:#dfe7f5;word-break:break-word}
+
+#mp{position:fixed;top:calc(6px + 68px*var(--cs,1));transform:scale(var(--cs,1));left:50%;width:640px;height:280px;margin-left:-320px;display:none;transform-origin:50% 0;filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}
+#mp.show{display:block;animation:mpin .5s cubic-bezier(.2,1.3,.4,1)}
+@keyframes mpin{from{opacity:0;transform:translateY(-34px) scale(.55)}}
+#mp svg{position:absolute;inset:0}
+#mp .body{fill:url(#mgl)}#mp.dark .body{fill:url(#mgd)}
+#mp .mi{position:absolute;inset:0;display:flex;padding:70px 64px 44px 78px;gap:16px;color:#1c2a3a}
+#mp.dark .mi{color:#eef4ff}
+#mp .ml{width:150px;flex:none;display:flex;flex-direction:column;align-items:center;text-align:center}
+#mcov{width:76px;height:76px;border-radius:12px;background:linear-gradient(135deg,#6aa8ff,#b88cff);display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.3);background-size:cover;background-position:center;flex:none}
+#mtit{font-size:13px;font-weight:700;margin-top:7px;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mart{font-size:11px;opacity:.75;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mctl{display:flex;gap:4px;margin-top:5px}
+#mctl button{background:none;border:0;color:inherit;font-size:17px;cursor:pointer;border-radius:50%;width:28px;height:28px;padding:0}
+#mctl button:hover{background:rgba(120,140,170,.25)}
+#mbar{width:128px;height:6px;border-radius:3px;background:rgba(120,140,170,.35);margin-top:5px;cursor:pointer;position:relative;overflow:hidden}
+#mbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:#2b7fff;border-radius:3px}
+#mp .mr{flex:1;min-width:0;position:relative;height:166px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+#lyrin{position:absolute;left:0;right:0;top:0;transition:transform .45s cubic-bezier(.3,.8,.3,1)}
+#lyrin div{font-size:14px;line-height:1.35;padding:4px 6px;opacity:.5;transition:.3s;cursor:pointer;transform-origin:left center}
+#lyrin div.cur{opacity:1;font-weight:700;font-size:17px;color:#1565ff}
+#mp.dark #lyrin div.cur{color:#7cc4ff}
+#lyrin div.empty{cursor:default;opacity:.7;font-style:italic}
+#mx{position:absolute;top:60px;right:76px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(120,140,170,.3);color:inherit;font-size:12px;cursor:pointer;padding:0;z-index:2}
+#mp.dark #mx{color:#fff}
+#mapx{font-size:9px;opacity:.6;position:absolute;right:6px;bottom:2px}
+
+#np{position:fixed;top:calc(6px + 68px*var(--cs,1));transform:scale(var(--cs,1));left:50%;width:380px;height:200px;margin-left:-190px;display:none;transform-origin:50% 0;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4))}
+#mp.show ~ #np{top:calc(6px + 358px*var(--cs,1))}
+#np.show{display:block;animation:mpin .5s cubic-bezier(.2,1.3,.4,1)}
+#np svg{position:absolute;inset:0}#np .body{fill:url(#ngl)}#np.dark .body{fill:url(#ngd)}
+#np .ni{position:absolute;inset:0;padding:70px 70px 40px 84px;color:#1c2a3a;overflow:hidden}
+#np.dark .ni{color:#eef4ff}
+#np h4{margin:0 0 4px;font-size:12px;opacity:.65;font-weight:600}
+#nplist div{font-size:13px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border-radius:6px;padding:0 4px}
+#nplist div:hover{background:rgba(120,140,170,.25);text-decoration:line-through}
+
+#sky{width:36px;height:36px;flex:none;display:none}#cloud #sky svg{position:static;inset:auto;width:100%;height:100%;overflow:visible}
+.sunrays{transform-origin:28px 28px;animation:spin 24s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+
+/* --- боковые панели рядом с облаком: курсы (слева), напоминания и голос (справа) --- */
+.pill{background:#000;color:#fff;border:2px solid #fff;border-radius:18px;padding:6px 12px;font-size:13px;font-weight:600;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+#flankL,#flankR{position:fixed;top:10px;display:flex;flex-direction:column;gap:8px;z-index:30;pointer-events:none}
+#flankL{right:calc(50% + 132px*var(--cs,1));align-items:flex-end}
+#flankR{left:calc(50% + 132px*var(--cs,1));align-items:flex-start}
+#fxp{display:none;flex-direction:column;gap:3px;font-size:12px;border-radius:16px;cursor:pointer;font-variant-numeric:tabular-nums}
+#fxp div{white-space:nowrap}#fxp small{opacity:.65;font-weight:400}
+#vp{display:none;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;max-width:380px}#vp.on{display:flex}
+#vp i{width:10px;height:10px;border-radius:50%;background:#f33;flex:none;animation:bl 1s infinite}
+#vp .lv{width:46px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden;flex:none}#vp .lv b{display:block;height:100%;width:0;background:#6dff9a;transition:width .1s}
+#vt{overflow:hidden;text-overflow:ellipsis}
+#vp button{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:50%;width:20px;height:20px;font-size:10px;cursor:pointer;padding:0;flex:none}
+#rmb{display:none;max-width:340px;border-radius:20px}#rmb.on{display:block;animation:mpin .5s cubic-bezier(.2,1.3,.4,1)}
+#rmb .rt{display:flex;gap:10px;align-items:center;font-size:14px}#rmb .ri{font-size:26px}
+#rmb .rbs{display:flex;gap:6px;margin-top:8px}
+#rmb button{flex:1;border:0;border-radius:12px;padding:6px 8px;font-weight:700;cursor:pointer;background:#fff;color:#000;font-size:12px}#rmb button.g{background:rgba(255,255,255,.2);color:#fff}
+@keyframes bnc{50%{transform:translateY(-7px)}}
+#cloud.wig>svg,#cloud.wig .inner{animation:bnc .45s ease-in-out 4}
+</style></head><body>
+<canvas id="fx"></canvas>
+<div id="border"></div>
+<div id="cloud" class="ui">
+  <svg viewBox="0 0 240 72"><defs>
+   <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe3f7"/></linearGradient>
+   <linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset="1" stop-color="#000"/></linearGradient></defs>
+   <path class="body" d="M38 66C14 66 5 46 22 40C20 23 41 14 55 23C61 6 89 3 101 17C109 4 137 3 147 17C159 6 187 10 191 27C213 21 234 37 219 49C233 60 221 66 205 66Z"/></svg>
+  <div class="inner">
+    <div id="sky"></div><div id="compass"><b>N</b><div id="arrow"></div></div>
+    <div><div id="time">--:--</div><div id="wx">загрузка…</div></div>
+  </div>
+</div>
+<div id="mp" class="ui">
+  <svg viewBox="0 0 640 280"><defs>
+   <linearGradient id="mgl" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="280"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe3f7"/></linearGradient>
+   <linearGradient id="mgd" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="280"><stop offset="0" stop-color="#5b6678"/><stop offset="1" stop-color="#262d3a"/></linearGradient></defs>
+   <g class="body" transform="translate(0,16)"><rect x="60" y="100" width="520" height="140" rx="70"/><circle cx="150" cy="125" r="72"/><circle cx="265" cy="88" r="82"/><circle cx="390" cy="75" r="86"/><circle cx="500" cy="108" r="72"/><circle cx="555" cy="165" r="62"/><circle cx="90" cy="175" r="58"/></g></svg>
+  <button id="mx" title="Закрыть">✕</button>
+  <div class="mi">
+   <div class="ml"><div id="mcov">🎵</div><div id="mtit">—</div><div id="mart">—</div>
+    <div id="mctl"><button id="mprev">⏮</button><button id="mpp">▶</button><button id="mnext">⏭</button><button id="mlike" title="Лайк">🤍</button></div>
+    <div id="mbar"><i></i></div></div>
+   <div class="mr"><div id="lyrin"></div></div>
+  </div>
+</div>
+<div id="np" class="ui">
+  <svg viewBox="0 0 380 200"><defs>
+   <linearGradient id="ngl" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6e6f7"/></linearGradient>
+   <linearGradient id="ngd" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset="0" stop-color="#5b6678"/><stop offset="1" stop-color="#262d3a"/></linearGradient></defs>
+   <g class="body" transform="translate(0,10)"><rect x="30" y="70" width="320" height="110" rx="55"/><circle cx="100" cy="88" r="52"/><circle cx="185" cy="62" r="60"/><circle cx="265" cy="76" r="55"/><circle cx="325" cy="110" r="44"/><circle cx="58" cy="125" r="40"/></g></svg>
+  <div class="ni"><h4>📝 Заметки</h4><div id="nplist"></div></div>
+</div>
+<div id="flankL"><div id="fxp" class="ui pill" title="Клик — обновить курсы"></div></div>
+<div id="flankR">
+ <div id="vp" class="ui pill"><i></i><span id="vt">Слушаю…</span><span class="lv"><b id="vlv"></b></span><button id="vx" title="Отмена">✕</button></div>
+ <div id="rmb" class="ui pill"><div class="rt"><span class="ri" id="rmi">💧</span><span id="rmt"></span></div><div class="rbs"><button id="rmok">Ок</button><button class="g" id="rmsz">Через 10 мин</button></div></div>
+</div>
+<div id="retrieve" class="ui">🗂 Достать иконки</div>
+<div id="toast"></div>
+<div id="rec" class="ui"><i></i><span id="rt">00:00</span><button id="rs">Стоп</button></div>
+<div id="notifs" class="top-right"></div>
+<div id="alarm" class="ui">
+ <div id="abg"></div><canvas id="conf"></canvas>
+ <div id="clk"><div id="bob"><svg viewBox="0 0 240 300" width="240" height="300">
+  <g class="leg l" style="transform-origin:90px 205px"><rect x="84" y="205" width="12" height="55" rx="6" fill="#333"/><ellipse cx="80" cy="266" rx="22" ry="10" fill="#111"/></g>
+  <g class="leg r" style="transform-origin:150px 205px"><rect x="144" y="205" width="12" height="55" rx="6" fill="#333"/><ellipse cx="160" cy="266" rx="22" ry="10" fill="#111"/></g>
+  <g class="bell" style="transform-origin:60px 60px"><circle cx="55" cy="45" r="30" fill="#ffc107" stroke="#b28704" stroke-width="3"/></g>
+  <g class="bell" style="transform-origin:180px 60px"><circle cx="185" cy="45" r="30" fill="#ffc107" stroke="#b28704" stroke-width="3"/></g>
+  <circle cx="120" cy="125" r="92" fill="#e53935" stroke="#7f1010" stroke-width="5"/>
+  <circle cx="120" cy="125" r="72" fill="#fff"/>
+  <circle cx="98" cy="100" r="9" fill="#222"/><circle cx="142" cy="100" r="9" fill="#222"/><circle cx="100" cy="102" r="3.5" fill="#fff"/><circle cx="144" cy="102" r="3.5" fill="#fff"/>
+  <path d="M95 150 Q120 175 145 150" stroke="#222" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <line class="hand" style="transform-origin:120px 125px" x1="120" y1="125" x2="120" y2="72" stroke="#222" stroke-width="4" stroke-linecap="round"/>
+ </svg></div></div>
+ <div id="msg"><div class="big" id="mt">⏰ Будильник прозвенел!</div><div id="mlabel"></div><button id="snz">Отложить 5 мин</button><button id="stp">Выключить</button></div>
+</div>
+<script>
+let S=null, W={kind:'clear',temp:null,wind:0,dir:0,text:'—',day:null,code:0};
+const $=id=>document.getElementById(id);
+const cv=$('fx'),g=cv.getContext('2d');let Wd=innerWidth,Ht=innerHeight;
+function rs(){Wd=cv.width=innerWidth;Ht=cv.height=innerHeight}rs();addEventListener('resize',rs);
+
+/* --- интерактивность (клик сквозь окно) --- */
+let lastOver=false;
+document.addEventListener('mousemove',e=>{const o=!!e.target.closest('.ui');if(o!==lastOver){lastOver=o;api.interactive(o)}});
+$('cloud').onclick=()=>api.toggleSettings();
+$('retrieve').onclick=()=>api.restoreIcons();
+
+/* --- настройки --- */
+function applySettings(){
+  document.documentElement.style.setProperty('--cs',((S.cloudScale||100)/100).toString());
+  if(S.notif)$('notifs').className=S.notif.pos||'top-right';
+  const b=$('border');b.style.display=S.border.on?'block':'none';
+  b.style.setProperty('--bw',S.border.width+'px');b.style.setProperty('--bc',S.border.color);
+  b.classList.toggle('custom',S.border.style==='custom');
+  if(typeof M!=='undefined'&&S.musicVol!=null&&!M.volSet){M.vol=S.musicVol;au.volume=M.vol;M.volSet=1}
+  if(typeof renderNotes==='function')renderNotes();if(typeof updLike==='function')updLike();
+  loadWeather();if(typeof updFx==='function')updFx();
+}
+api.getSettings().then(s=>{S=s;applySettings()});
+api.onSettings(s=>{const prev=S;S=s;applySettings()});
+
+/* --- погода --- */
+let loc=null,lastFetch=0;
+const KIND=c=>c>=95?'rain':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':(c>=71&&c<=77)||c===85||c===86?'snow':c>=2?'cloudy':'clear';
+const TXT={clear:'ясно',cloudy:'облачно',rain:'дождь',snow:'снег'};
+async function loadWeather(force){
+  if(Date.now()-lastFetch<600000&&!force)return; lastFetch=Date.now();
+  try{
+    if(!loc){const r=await (await fetch('https://get.geojs.io/v1/ip/geo.json')).json();loc={lat:+r.latitude,lon:+r.longitude};}
+    const u=`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,is_day&wind_speed_unit=kmh`;
+    const c=(await (await fetch(u)).json()).current;
+    W={kind:KIND(c.weather_code),temp:Math.round(c.temperature_2m),wind:c.wind_speed_10m,dir:c.wind_direction_10m,day:c.is_day===1,code:c.weather_code};
+  }catch(e){lastFetch=0}
+}
+setInterval(()=>loadWeather(true),600000);
+function eff(){
+  if(!S)return{kind:'clear',strength:0,dirTo:0};
+  let kind=S.weatherMode==='manual'?S.weather:W.kind;
+  if(S.forceWeather==='rain'||S.forceWeather==='snow')kind=S.forceWeather;
+  let strength=S.windMode==='manual'?S.windStrength:Math.min(100,W.wind*2.5);
+  if(S.forceWind)strength=Math.max(strength,S.forceWindStrength);
+  const dirTo=S.windMode==='manual'?S.windDir:(W.dir+180)%360;
+  return{kind,strength,dirTo};
+}
+
+
+/* --- слева в облаке: солнце или текущая фаза луны --- */
+const SYN=29.530588853,NEW0=Date.UTC(2000,0,6,18,14);
+function moonPhase(d=new Date()){let p=((d.getTime()-NEW0)/86400000/SYN)%1;return p<0?p+1:p}
+const MOON_EM=['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
+function moonInfo(p){const i=Math.round(p*8)%8;
+  const names=['Новолуние','Растущий месяц','Первая четверть','Растущая луна','Полнолуние','Убывающая луна','Последняя четверть','Убывающий месяц'];
+  return{em:MOON_EM[i],name:names[i],pct:Math.round((1-Math.cos(p*2*Math.PI))/2*100)}}
+function moonSVG(p){
+  const r=21,c=28,k=Math.cos(p*2*Math.PI),rx=Math.abs(k)*r,sw=k>0?0:1,waning=p>.5;
+  const lit=`M${c} ${c-r}A${r} ${r} 0 0 1 ${c} ${c+r}A${rx.toFixed(2)} ${r} 0 0 ${sw} ${c} ${c-r}Z`;
+  return `<svg viewBox="0 0 56 56"><defs><radialGradient id="mg" cx="40%" cy="35%"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#e9dca0"/></radialGradient></defs>
+  <circle cx="${c}" cy="${c}" r="${r+4}" fill="rgba(255,240,170,.22)"/>
+  <circle cx="${c}" cy="${c}" r="${r}" fill="#2b3550" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
+  <g transform="${waning?`translate(${2*c},0) scale(-1,1)`:''}"><path d="${lit}" fill="url(#mg)"/></g>
+  <g fill="rgba(120,110,70,.18)"><circle cx="${waning?22:34}" cy="24" r="3"/><circle cx="${waning?30:26}" cy="36" r="2.2"/></g></svg>`}
+const SUN_SVG=`<svg viewBox="0 0 56 56"><g class="sunrays" stroke="#ffb703" stroke-width="3" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<line x1="28" y1="5" x2="28" y2="12" transform="rotate(${a} 28 28)"/>`).join('')}</g>
+  <circle cx="28" cy="28" r="14" fill="#ffc933"/><circle cx="28" cy="28" r="14" fill="url(#sg)"/><defs><radialGradient id="sg" cx="40%" cy="35%"><stop offset="0" stop-color="#fff3a0"/><stop offset="1" stop-color="#ff9f1c" stop-opacity=".9"/></radialGradient></defs></svg>`;
+function isDay(){
+  if(S.weatherMode==='auto'&&W.day!==null)return W.day;
+  try{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hour12:false,timeZone:S.timezone}).format(new Date());return h>=6&&h<20}catch{return true}}
+function skyState(e){
+  const day=isDay(),sunny=day&&(e.kind==='clear'||(S.weatherMode==='auto'&&W.code<=2&&e.kind==='cloudy'));
+  return sunny?{sun:true}:{sun:false,p:moonPhase()}}
+let skyKey='';
+function updSky(e){
+  const mode=S.leftIcon||'sky',sk=$('sky'),cp=$('compass');
+  sk.style.display=mode==='sky'?'block':'none';cp.style.display=mode==='sky'?'none':'block';
+  if(mode!=='sky')return skyState(e);
+  const st=skyState(e),key=st.sun?'sun':'m'+moonInfo(st.p).em+Math.round(st.p*60);
+  if(key!==skyKey){skyKey=key;if(st.sun){sk.innerHTML=SUN_SVG;sk.title='Солнечно'}else{sk.innerHTML=moonSVG(st.p);const mi=moonInfo(st.p);sk.title=`${mi.name} · освещено ${mi.pct}%`}}
+  return st}
+
+/* --- облако: время / текст --- */
+function tick(){
+  if(!S)return;const e=eff();
+  try{$('time').textContent=new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:S.timezone}).format(new Date())}catch{}
+  const sk=updSky(e);
+  let ico={clear:'☀️',cloudy:'☁️',rain:'🌧',snow:'❄️'}[e.kind];
+  if(e.kind==='clear'&&!sk.sun)ico=moonInfo(moonPhase()).em;
+  const t=S.weatherMode==='auto'&&W.temp!==null?` ${W.temp}°`:'';
+  $('wx').textContent=`${ico} ${TXT[e.kind]}${t} · ${Math.round(e.strength*0.4)} км/ч`;
+  $('arrow').style.transform=`rotate(${e.dirTo}deg)`;
+  $('cloud').classList.toggle('dark',e.kind==='rain');$('mp').classList.toggle('dark',e.kind==='rain');$('np').classList.toggle('dark',e.kind==='rain');
+}
+setInterval(tick,1000);
+
+
+
+/* --- заметки в облаке --- */
+function renderNotes(){
+  const a=(S.notes||[]).filter(n=>n.pin&&!n.done).slice(0,4),np=$('np');
+  np.classList.toggle('show',a.length>0);np.classList.toggle('dark',$('cloud').classList.contains('dark'));
+  const l=$('nplist');l.innerHTML='';
+  a.forEach(n=>{const d=document.createElement('div');d.textContent='• '+n.text;d.title='Нажми — выполнено';
+    d.onclick=()=>{S.notes=S.notes.map(x=>x.id===n.id?{...x,done:true}:x);api.setSettings({notes:S.notes})};l.appendChild(d)});
+}
+
+/* --- музыка: панель под облаком, плеер, текст песни --- */
+const au=new Audio();au.preload='auto';
+let M={q:[],i:-1,lines:[],synced:false,approx:false,cur:-1,show:false,tok:0,vol:.8,blob:null};
+const mp=$('mp'),lin=$('lyrin');
+function parseLrc(s){const out=[];for(const raw of String(s).split(/\r?\n/)){const ts=[...raw.matchAll(/\[(\d+):(\d+(?:[.,]\d+)?)\]/g)];if(!ts.length)continue;const tx=raw.replace(/\[[^\]]*\]/g,'').trim();for(const m of ts)out.push({t:(+m[1])*60+parseFloat(m[2].replace(',','.')),x:tx})}return out.sort((a,b)=>a.t-b.t)}
+function setLines(arr,msg){lin.innerHTML='';lin.style.transform='translateY(0)';M.cur=-1;
+  if(msg){const d=document.createElement('div');d.className='empty';d.textContent=msg;lin.appendChild(d);M.lines=[];return}
+  M.lines=arr;arr.forEach((l,i)=>{const d=document.createElement('div');d.textContent=l.x||'♪';d.onclick=()=>{if(M.synced&&isFinite(l.t))au.currentTime=Math.min(l.t,au.duration||l.t)};lin.appendChild(d)});markLine(true)}
+function markLine(force){
+  if(!M.lines.length)return;const t=au.currentTime+.15;let c=-1;
+  for(let i=0;i<M.lines.length;i++){if(M.lines[i].t<=t)c=i;else break}
+  if(c===M.cur&&!force)return;M.cur=c;
+  [...lin.children].forEach((e,i)=>e.classList.toggle('cur',i===c));
+  const el=lin.children[Math.max(c,0)];if(!el)return;const h=lin.parentElement.clientHeight;
+  lin.style.transform=`translateY(${Math.min(0,h/2-(el.offsetTop+el.offsetHeight/2))}px)`;
+}
+async function loadLyrics(t){
+  const tok=++M.tok;setLines([],'Ищу текст песни…');
+  let r=null;try{r=await api.musicLyrics({title:t.title,artist:t.artist,dur:t.dur})}catch{}
+  if(tok!==M.tok)return;
+  if(r&&r.synced){const a=parseLrc(r.synced);if(a.length){M.synced=true;M.approx=false;setLines(a);pushState();return}}
+  if(r&&r.plain){
+    const ls=r.plain.split(/\r?\n/).map(x=>x.trim());while(ls.length&&!ls[0])ls.shift();while(ls.length&&!ls[ls.length-1])ls.pop();
+    const d=(isFinite(au.duration)&&au.duration>0?au.duration:t.dur)||30,n=ls.length||1;
+    M.synced=false;M.approx=true;setLines(ls.map((x,i)=>({t:i*d/n,x})));pushState();return}
+  M.synced=false;M.approx=false;setLines([],'Текст не найден 😔');pushState();
+}
+function showPanel(on){M.show=on;mp.classList.toggle('show',on);if(!on){lastOver=false;api.interactive(false)}}
+function updLike(){const t=M.q[M.i],L=(S&&S.music&&S.music.liked)||[],on=!!(t&&t.id&&L.some(x=>x.id===t.id)),b=$('mlike');b.textContent=on?'❤️':'🤍';b.style.display=t&&t.id?'':'none'}
+$('mlike').onclick=()=>{const t=M.q[M.i];if(!t||!t.id)return;const mu=S.music||{liked:[],playlists:[]};const has=mu.liked.some(x=>x.id===t.id);
+  const liked=has?mu.liked.filter(x=>x.id!==t.id):[{id:t.id,title:t.title,artist:t.artist,album:t.album||'',cover:t.cover||'',url:t.url,dur:t.dur||0,src:t.src||''},...mu.liked];
+  S.music={...mu,liked};api.setSettings({music:S.music});updLike()};
+function setTrack(t){updLike();
+  $('mtit').textContent=t.title||'Без названия';$('mart').textContent=t.artist||'';
+  const c=$('mcov');if(t.cover){c.style.backgroundImage=`url("${String(t.cover).replace(/"/g,'%22')}")`;c.textContent=''}else{c.style.backgroundImage='';c.textContent='🎵'}
+}
+async function mPlay(i){
+  if(i<0||i>=M.q.length)return;M.i=i;const t=M.q[i];
+  if(t.src==='Deezer'&&t.id&&!t.fresh){t.fresh=true;try{const u=await api.musicResolve(t.id);if(u)t.url=u}catch{}if(M.i!==i)return}
+  au.src=t.url;au.volume=M.vol;setTrack(t);showPanel(true);loadLyrics(t);
+  try{await au.play()}catch{}pushState();
+}
+function pushState(){
+  const t=M.q[M.i]||{};
+  api.musicState({title:t.title||'',artist:t.artist||'',cover:t.cover||'',playing:!au.paused&&!au.ended,t:au.currentTime||0,dur:isFinite(au.duration)?au.duration:(t.dur||0),i:M.i,n:M.q.length,src:t.src||'',show:M.show,lyrics:M.lines.length>0,synced:M.synced,approx:M.approx,vol:M.vol});
+}
+au.addEventListener('timeupdate',()=>{markLine();$('mbar').firstElementChild.style.width=((au.currentTime/((isFinite(au.duration)&&au.duration)||1))*100)+'%'});
+setInterval(()=>{if(M.i>=0)pushState()},500);
+['play','pause','loadedmetadata','seeked'].forEach(e=>au.addEventListener(e,()=>{$('mpp').textContent=au.paused?'▶':'⏸';pushState()}));
+au.addEventListener('ended',()=>{if(M.i<M.q.length-1)mPlay(M.i+1);else{$('mpp').textContent='▶';pushState()}});
+au.addEventListener('error',()=>{if(M.i>=0&&M.i<M.q.length-1)mPlay(M.i+1)});
+const toggle=()=>{if(M.i<0)return;if(!M.show)showPanel(true);au.paused?au.play().catch(()=>{}):au.pause()};
+$('mpp').onclick=toggle;$('mprev').onclick=()=>{au.currentTime>3?au.currentTime=0:mPlay(Math.max(0,M.i-1))};
+$('mnext').onclick=()=>mPlay(Math.min(M.q.length-1,M.i+1));
+$('mx').onclick=()=>{au.pause();showPanel(false);pushState()};
+$('mbar').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();if(isFinite(au.duration))au.currentTime=au.duration*Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))};
+api.onMusicCmd(c=>{
+  if(c.type==='queue'){M.q=c.list||[];mPlay(c.i||0)}
+  else if(c.type==='file'){
+    if(M.blob)URL.revokeObjectURL(M.blob);M.blob=URL.createObjectURL(new Blob([c.buf]));
+    const base=String(c.name||'').replace(/\.[^.]+$/,'').trim(),p=base.split(/\s+[-–—]\s+/);
+    const t={title:p.length>1?p.slice(1).join(' - '):base,artist:p.length>1?p[0]:'',cover:'',url:M.blob,dur:0,src:'Файл'};
+    M.q=[t];mPlay(0)}
+  else if(c.type==='toggle')toggle();
+  else if(c.type==='next')$('mnext').onclick();
+  else if(c.type==='prev')$('mprev').onclick();
+  else if(c.type==='seek'&&isFinite(au.duration))au.currentTime=au.duration*c.p;
+  else if(c.type==='vol'){M.vol=c.v;au.volume=c.v}
+  else if(c.type==='close')$('mx').onclick();
+  else if(c.type==='open'&&M.i>=0)showPanel(true);
+  pushState();
+});
+
+/* --- иконки падают при сильном ветре --- */
+let windHigh=0,armed=true,stashed=0;
+setInterval(()=>{
+  if(!S)return;const e=eff();
+  if(S.iconsFall&&e.strength>=75){windHigh++}else{windHigh=0;armed=true}
+  if(windHigh>=5&&armed&&stashed===0){armed=false;api.dropIcons()}
+},1000);
+function setStash(n){stashed=n;$('retrieve').classList.toggle('show',n>0)}
+api.onIcons(setStash);api.stashCount().then(setStash);
+
+/* --- эффекты --- */
+let P=[],splash=[],water=0,pile=0,t=0,windLines=[];
+function loop(){
+  t+=.016;g.clearRect(0,0,Wd,Ht);
+  const e=eff(),k=e.strength/100,rad=e.dirTo*Math.PI/180,hx=Math.sin(rad);
+  // ветер: полосы
+  const wantL=e.strength>25?Math.floor(e.strength*0.5):0;
+  while(windLines.length<wantL)windLines.push({x:Math.random()*Wd,y:Math.random()*Ht,l:60+Math.random()*120,s:.5+Math.random()});
+  windLines.length=Math.min(windLines.length,wantL);
+  g.lineWidth=2;g.strokeStyle='rgba(255,255,255,.22)';
+  const dx=Math.sin(rad),dy=-Math.cos(rad);
+  for(const w of windLines){w.x+=dx*w.s*(6+k*18);w.y+=dy*w.s*(6+k*18);
+    if(w.x<-200||w.x>Wd+200||w.y<-200||w.y>Ht+200){w.x=dx>0?-100:dx<0?Wd+100:Math.random()*Wd;w.y=Math.random()*Ht}
+    g.beginPath();g.moveTo(w.x,w.y);g.lineTo(w.x-dx*w.l,w.y-dy*w.l);g.stroke()}
+  // осадки
+  const pk=Math.max(.1,(S&&S.precip!=null?S.precip:100)/100),want=e.kind==='rain'?Math.floor(Wd/3.5*pk):e.kind==='snow'?Math.floor(Wd/6*pk):0;
+  const type=e.kind==='rain'?'r':'s';
+  P=P.filter(p=>p.t===type);
+  while(P.length<want)P.push({t:type,x:Math.random()*(Wd+400)-200,y:Math.random()*Ht-Ht*.2,v:type==='r'?14+Math.random()*9:1+Math.random()*2,l:12+Math.random()*12,r:1.5+Math.random()*2.5,ph:Math.random()*6});
+  P.length=Math.min(P.length,want||0);
+  if(type==='r'){g.strokeStyle='rgba(170,210,255,.6)';g.lineWidth=1.5;
+    for(const p of P){const vx=hx*k*16;p.x+=vx;p.y+=p.v;
+      g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-vx*1.2,p.y-p.l);g.stroke();
+      if(p.y>Ht-water){if(Math.random()<.3)splash.push({x:p.x,y:Ht-water,a:1,r:1});p.y=-20-Math.random()*200;p.x=Math.random()*(Wd+400)-200}}
+  }else if(type==='s'){g.fillStyle='rgba(255,255,255,.9)';
+    for(const p of P){p.x+=Math.sin(t*1.5+p.ph)*.6+hx*k*7;p.y+=p.v;
+      g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill();
+      if(p.y>Ht-pile){p.y=-10-Math.random()*200;p.x=Math.random()*(Wd+200)-100}}
+  }
+  // всплески
+  g.strokeStyle='rgba(190,225,255,.6)';g.lineWidth=1;
+  splash=splash.filter(s=>s.a>0);for(const s of splash){s.r+=.8;s.a-=.05;g.globalAlpha=Math.max(s.a,0);g.beginPath();g.ellipse(s.x,s.y,s.r*2,s.r*.6,0,0,7);g.stroke()}g.globalAlpha=1;
+  // вода / сугроб
+  const maxW=Ht*.07,maxP=Ht*.035;
+  water+=(e.kind==='rain'?(water<maxW?.05:0):-.15);water=Math.max(0,water);
+  pile+=(e.kind==='snow'?(pile<maxP?.03:0):-.08);pile=Math.max(0,pile);
+  if(water>.5){g.fillStyle='rgba(50,130,220,.38)';g.beginPath();g.moveTo(0,Ht);
+    for(let x=0;x<=Wd;x+=20)g.lineTo(x,Ht-water+Math.sin(x*.02+t*3)*4);g.lineTo(Wd,Ht);g.fill()}
+  if(pile>.5){g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.moveTo(0,Ht);
+    for(let x=0;x<=Wd;x+=20)g.lineTo(x,Ht-pile+Math.sin(x*.015)*5);g.lineTo(Wd,Ht);g.fill()}
+  requestAnimationFrame(loop);
+}
+loop();
+
+/* --- тосты --- */
+let tt;api.onToast(m=>{const el=$('toast');el.textContent=m;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),3500)});
+
+/* --- запись экрана --- */
+let rec=null,chunks=[],timer=null,sec=0,streams=[];
+api.onRecStart(async o=>{
+  if(rec)return;
+  const wantPc=o.mode==='mic+pc'||o.mode==='pc',wantMic=o.mode==='mic+pc'||o.mode==='mic';
+  try{
+    const disp=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:true});streams=[disp];
+    const ctx=new AudioContext(),dest=ctx.createMediaStreamDestination();let has=false;
+    if(wantPc&&disp.getAudioTracks().length){ctx.createMediaStreamSource(new MediaStream(disp.getAudioTracks())).connect(dest);has=true}
+    if(wantMic){try{const m=await navigator.mediaDevices.getUserMedia({audio:{deviceId:o.micId?{exact:o.micId}:undefined,echoCancellation:true}});streams.push(m);ctx.createMediaStreamSource(m).connect(dest);has=true}catch{}}
+    disp.getAudioTracks().forEach(tr=>{if(!wantPc)tr.stop()});
+    const out=new MediaStream([...disp.getVideoTracks(),...(has?dest.stream.getAudioTracks():[])]);
+    chunks=[];rec=new MediaRecorder(out,{mimeType:'video/webm;codecs=vp9,opus',videoBitsPerSecond:8e6});
+    rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+    rec.onstop=async()=>{streams.forEach(s=>s.getTracks().forEach(tr=>tr.stop()));ctx.close();
+      const buf=await new Blob(chunks,{type:'video/webm'}).arrayBuffer();rec=null;api.recState(false);await api.recSave(buf)};
+    rec.start(1000);sec=0;$('rec').style.display='flex';api.recState(true);
+    timer=setInterval(()=>{sec++;$('rt').textContent=String(sec/60|0).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')},1000);
+  }catch(err){rec=null;api.recState(false)}
+});
+function stopRec(){if(rec&&rec.state!=='inactive')rec.stop();clearInterval(timer);$('rec').style.display='none'}
+api.onRecStop(stopRec);$('rs').onclick=stopRec;
+
+/* --- будильники / таймеры --- */
+let stopSnd=null,alarmOn=false,alarmQ=[],cur=null,confOn=false;
+function stopMel(){if(stopSnd){stopSnd();stopSnd=null}}
+function playMel(id){
+  stopMel();
+  const c=(S.melodies||[]).find(m=>m.id===id);
+  if(c){const a=new Audio(c.url);a.loop=true;a.play().catch(()=>{});stopSnd=()=>a.pause();return}
+  const ctx=new AudioContext(),mg=ctx.createGain();mg.gain.value=.5;mg.connect(ctx.destination);
+  const tone=(f,t,d,type,v)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(mg);o.start(t);o.stop(t+d+.02)};
+  const P={
+    classic:[1.2,t=>{for(let i=0;i<4;i++)tone(1000,t+i*.14,.1,'square',.6)}],
+    radar:[1.4,t=>{for(let i=0;i<2;i++){const s=t+i*.6,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(600,s);o.frequency.linearRampToValueAtTime(1500,s+.5);g.gain.setValueAtTime(.8,s);g.gain.linearRampToValueAtTime(0,s+.55);o.connect(g);g.connect(mg);o.start(s);o.stop(s+.6)}}],
+    siren:[1.5,t=>{for(let i=0;i<4;i++)tone(i%2?950:700,t+i*.35,.33,'triangle',.9)}],
+    melody:[1.9,t=>{[523,659,784,1047,784,659].forEach((f,i)=>tone(f,t+i*.28,.3,'sine',.9))}],
+    chime:[2.5,t=>{tone(1318,t,1.4,'sine',.9);tone(1760,t+.35,1.4,'sine',.7)}]
+  };
+  const [per,fn]=P[id]||P.classic;
+  const go=()=>fn(ctx.currentTime+.05);go();const iv=setInterval(go,per*1000);
+  stopSnd=()=>{clearInterval(iv);ctx.close()};
+}
+function startConfetti(){
+  const cf=$('conf');cf.style.display='block';cf.width=innerWidth;cf.height=innerHeight;const c=cf.getContext('2d');confOn=true;
+  const P=Array.from({length:160},()=>({x:Math.random()*cf.width,y:-Math.random()*cf.height,v:2+Math.random()*4,r:4+Math.random()*6,c:`hsl(${Math.random()*360},90%,60%)`,a:Math.random()*6}));
+  (function step(){if(!confOn)return;c.clearRect(0,0,cf.width,cf.height);for(const p of P){p.y+=p.v;p.a+=.1;p.x+=Math.sin(p.a);if(p.y>cf.height)p.y=-10;c.fillStyle=p.c;c.fillRect(p.x,p.y,p.r,p.r*1.6)}requestAnimationFrame(step)})();
+}
+function fire(o){
+  if(alarmOn){alarmQ.push(o);return}
+  alarmOn=true;cur=o;api.overlayFront();
+  const A=$('alarm'),clk=$('clk'),msg=$('msg'),bg=$('abg');
+  A.className='ui on';msg.className='';clk.style.display='none';$('conf').style.display='none';
+  bg.getAnimations().forEach(a=>a.cancel());clk.getAnimations().forEach(a=>a.cancel());bg.style.background='transparent';
+  $('mt').textContent='⏰ '+(o.title||'Будильник прозвенел!');$('mlabel').textContent=o.label||'';
+  api.interactive(true);lastOver=true;playMel(o.melody);api.notifPush({title:o.title||'Будильник прозвенел!',text:o.label||''});
+  const anim=o.anim||'legs';
+  if(anim==='legs'){
+    const W2=innerWidth,H2=innerHeight,tx=W2/2+180;
+    clk.style.display='block';
+    const run=clk.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${tx}px,0) scale(1)`}],{duration:2800,easing:'linear',fill:'forwards'});
+    run.onfinish=()=>{
+      const up=-(H2/2-150),s=Math.max(W2/240,H2/300)*1.6;
+      const grow=clk.animate([{transform:`translate(${tx}px,0) scale(1)`},{transform:`translate(${tx}px,-80px) scale(1.1)`,offset:.25},{transform:`translate(${tx}px,${up}px) scale(${s})`}],{duration:1100,easing:'ease-in',fill:'forwards'});
+      bg.animate([{background:'rgba(183,28,28,0)'},{background:'rgba(183,28,28,1)'}],{duration:1100,delay:500,fill:'forwards'});
+      grow.onfinish=()=>{clk.style.display='none';msg.className='show shake'};
+    };
+  }else if(anim==='shake'){
+    bg.animate([{background:'#d32f2f'},{background:'#ffffff'}],{duration:350,iterations:Infinity,direction:'alternate'});msg.className='show shake';
+  }else if(anim==='confetti'){bg.style.background='rgba(10,12,24,.8)';startConfetti();msg.className='show'}
+  else{bg.style.background='rgba(10,12,24,.65)';msg.className='show'}
+}
+function endAlarm(snooze){
+  stopMel();confOn=false;
+  $('alarm').className='ui';$('clk').getAnimations().forEach(a=>a.cancel());$('abg').getAnimations().forEach(a=>a.cancel());
+  if(snooze&&cur)api.listOp({key:'timers',op:'add',item:{label:'Отложено: '+(cur.label||''),title:cur.title,endAt:Date.now()+300000,total:300000,melody:cur.melody,anim:cur.anim}});
+  alarmOn=false;lastOver=false;api.interactive(false);
+  const n=alarmQ.shift();if(n)setTimeout(()=>fire(n),400);
+}
+$('stp').onclick=()=>endAlarm(false);$('snz').onclick=()=>endAlarm(true);
+api.onAlarmTest(o=>fire({...o,title:o.title||'Будильник прозвенел!'}));
+const firedA={},firedT=new Set(),DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+setInterval(()=>{
+  if(!S)return;const now=Date.now();
+  for(const t of S.timers||[])if(t.endAt<=now&&!firedT.has(t.id)){firedT.add(t.id);api.listOp({key:'timers',op:'remove',id:t.id});fire({label:t.label,melody:t.melody,anim:t.anim,title:t.title||'Таймер завершён!'})}
+  let hm,wd,dt;
+  try{const d=new Date();hm=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:S.timezone}).format(d);wd=new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:S.timezone}).format(d);dt=new Intl.DateTimeFormat('en-CA',{timeZone:S.timezone}).format(d)}catch{return}
+  for(const a of S.alarms||[]){
+    if(!a.on||a.time!==hm)continue;
+    const days=a.days||[];if(days.length&&!days.includes(DAYS.indexOf(wd)))continue;
+    const key=dt+hm;if(firedA[a.id]===key)continue;firedA[a.id]=key;
+    if(!days.length)api.listOp({key:'alarms',op:'update',id:a.id,item:{on:false}});
+    fire({label:a.label,melody:a.melody,anim:a.anim,title:'Будильник прозвенел!'});
+  }
+},500);
+
+/* --- уведомления --- */
+const NICO={browser:'🌐',game:'🎮',app:'☁️',other:'🔔'};
+function ding(){try{const c=new AudioContext(),g=c.createGain();g.gain.value=.25;g.connect(c.destination);[880,1320].forEach((f,i)=>{const o=c.createOscillator(),e=c.createGain();o.frequency.value=f;o.type='sine';e.gain.setValueAtTime(0,c.currentTime+i*.12);e.gain.linearRampToValueAtTime(1,c.currentTime+i*.12+.01);e.gain.exponentialRampToValueAtTime(.001,c.currentTime+i*.12+.3);o.connect(e);e.connect(g);o.start(c.currentTime+i*.12);o.stop(c.currentTime+i*.12+.35)});setTimeout(()=>c.close(),900)}catch{}}
+api.onNotifShow(n=>{
+  const c=S&&S.notif;if(!c)return;
+  const box=$('notifs');box.className=c.pos||'top-right';
+  while(box.children.length>=5)box.lastChild.remove();
+  const el=document.createElement('div');el.className='nt ui';
+  const ic=document.createElement('div');ic.className='ic';ic.textContent=NICO[n.source]||'🔔';
+  const body=document.createElement('div');
+  const sm=document.createElement('small');sm.textContent=n.app||'';
+  const b=document.createElement('b');b.textContent=n.title||'';
+  const p=document.createElement('p');p.textContent=n.text||'';
+  body.append(sm,b,p);el.append(ic,body);
+  const close=()=>{if(!el.isConnected)return;el.classList.add('out');setTimeout(()=>{el.remove();if(!document.querySelector('.ui:hover')){lastOver=false;api.interactive(false)}},300)};
+  el.onclick=close;box.prepend(el);
+  setTimeout(close,(c.duration||6)*1000);
+  if(c.sound)ding();
+});
+
+/* --- курсы валют (слева от облака) --- */
+const SYM={RUB:'₽',USD:'$',EUR:'€',GBP:'£',JPY:'¥',CNY:'¥',TRY:'₺',KZT:'₸',UAH:'₴',BYN:'Br',PLN:'zł',CHF:'Fr',INR:'₹',KRW:'₩',AED:'AED',GEL:'₾',CAD:'C$',AUD:'A$',AMD:'֏'};
+let fxData=null,fxBusy=false;
+const fxFmt=v=>v>=100?v.toFixed(1):v>=1?v.toFixed(2):v.toFixed(4);
+function renderFx(){
+  const p=$('fxp'),f=S&&S.fx;
+  if(!f||!f.on||!(f.list||[]).length){if(p.style.display!=='none'){p.style.display='none';lastOver=false;api.interactive(false)}return}
+  const base=f.base||'RUB';p.style.display='flex';
+  const rows=(f.list||[]).filter(c=>c!==base).map(c=>{
+    const r=fxData&&fxData.base===base&&fxData.rates[c];
+    if(!r)return `<div><b>${c}</b> —</div>`;
+    return `<div><small>${SYM[c]||''}</small> <b>${c}</b> ${fxFmt(1/r)} <small>${SYM[base]||base}</small></div>`});
+  p.innerHTML=rows.join('')||'<div>Выбери валюты в настройках</div>';
+}
+async function updFx(force){
+  const f=S&&S.fx;if(!f||!f.on){renderFx();return}
+  const base=f.base||'RUB';
+  const stale=!fxData||fxData.base!==base||Date.now()-fxData.t>1800000;
+  if(!stale&&!force){renderFx();return}
+  if(fxBusy)return;fxBusy=true;
+  try{const r=await api.fxGet(base,!!force);if(r&&r.rates)fxData={base,rates:r.rates,t:Date.now()}}catch{}
+  fxBusy=false;renderFx();
+}
+$('fxp').onclick=()=>updFx(true);
+setInterval(()=>updFx(),60000);
+
+/* --- напоминания --- */
+const rmNext={};let rmTm=0,rmCur=null;
+function nowHM(){try{return new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:S.timezone}).format(new Date())}catch{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}}
+function inHours(){const c=S.remindCfg||{},a=c.from||'00:00',b=c.to||'23:59',n=nowHM();return a<=b?(n>=a&&n<=b):(n>=a||n<=b)}
+function hideRm(){$('rmb').classList.remove('on');clearTimeout(rmTm);rmCur=null;lastOver=false;api.interactive(false)}
+function showRm(r){
+  rmCur=r;$('rmi').textContent=r.icon||'🔔';$('rmt').textContent=r.text||'Напоминание';
+  const b=$('rmb');b.classList.remove('on');void b.offsetWidth;b.classList.add('on');
+  const c=$('cloud');c.classList.remove('wig');void c.offsetWidth;c.classList.add('wig');setTimeout(()=>c.classList.remove('wig'),2000);
+  if((S.remindCfg||{}).sound!==false)ding();
+  clearTimeout(rmTm);rmTm=setTimeout(hideRm,20000);
+}
+$('rmok').onclick=hideRm;
+$('rmsz').onclick=()=>{if(rmCur&&rmNext[rmCur.id])rmNext[rmCur.id].at=Date.now()+600000;hideRm()};
+api.onRemindTest(r=>showRm(r));
+setInterval(()=>{
+  if(!S)return;const now=Date.now(),ids=new Set();
+  for(const r of S.reminders||[]){
+    ids.add(r.id);if(!r.on){delete rmNext[r.id];continue}
+    const key=r.every,n=rmNext[r.id];
+    if(!n||n.key!==key){rmNext[r.id]={key,at:now+Math.max(1,r.every)*60000};continue}
+    if(now>=n.at){n.at=now+Math.max(1,r.every)*60000;if(inHours())showRm(r)}
+  }
+  for(const id in rmNext)if(!ids.has(id))delete rmNext[id];
+},1000);
+
+/* --- голосовые заметки: статус рядом с облаком --- */
+const vp=$('vp');let vtm=0,vState='idle';
+function vShow(on){vp.classList.toggle('on',on);if(!on){lastOver=false;api.interactive(false)}}
+api.onVoiceState(s=>{
+  clearTimeout(vtm);vState=s.state;
+  const t=$('vt'),lv=$('vlv'),mdl=s.pct>0&&s.pct<100?` · модель ${s.pct}%`:'';
+  const rec=s.state==='listening';
+  vp.querySelector('i').style.display=rec?'':'none';lv.parentElement.style.display=rec?'':'none';
+  $('vx').style.display=(rec||s.state==='thinking')?'':'none';
+  if(rec){t.textContent='Слушаю… (клик — готово)'+mdl;lv.style.width=Math.min(100,(s.level||0)*600)+'%';vShow(true)}
+  else if(s.state==='thinking'){t.textContent='⏳ Распознаю…'+mdl;vShow(true)}
+  else if(s.state==='done'){t.textContent='✅ '+String(s.text||'').slice(0,60);vShow(true);vtm=setTimeout(()=>vShow(false),3500)}
+  else if(s.state==='error'){t.textContent='⚠️ '+(s.msg||'ошибка');vShow(true);vtm=setTimeout(()=>vShow(false),6000)}
+  else vShow(false);
+});
+vp.onclick=e=>{if(e.target.id==='vx')api.voiceCancel();else if(vState==='listening')api.voiceToggle()};
+</script></body></html>

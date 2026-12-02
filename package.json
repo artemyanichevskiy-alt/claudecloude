@@ -1,0 +1,25 @@
+{
+  "name": "cloud-you-pc",
+  "version": "1.0.0",
+  "description": "Cloud You PC - погодное облако на рабочем столе",
+  "main": "main.js",
+  "author": "Cloud You",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win --publish never" },
+  "devDependencies": { "electron": "^31.0.0", "electron-builder": "^24.13.3" },
+  "build": {
+    "appId": "com.cloudyou.pc",
+    "productName": "Cloud You PC",
+    "icon": "build/icon.png",
+    "files": ["main.js", "preload.js", "*.html", "build/icon.png"],
+    "win": { "target": "nsis" },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true,
+      "shortcutName": "Cloud You PC"
+    },
+    "artifactName": "CloudYouPC-Setup-${version}.exe"
+  }
+}

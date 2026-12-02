@@ -1,0 +1,92 @@
+<!doctype html><html><head><meta charset="utf-8"><title>voice</title></head><body>
+<!-- Скрытое окно: запись голоса и распознавание (Whisper через transformers.js). Не мешает облаку. -->
+<script type="module">
+const TF = 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
+const MODELS = { tiny: 'Xenova/whisper-tiny', base: 'Xenova/whisper-base' };
+const TH = 0.015, HALL = /субтитр|продолжение следует|спасибо за просмотр|thanks for watching|subtitles by|DimaTorzok/i;
+let st = 'idle', asr = null, asrKey = '', loadP = null, pct = 0, lastPct = -1, lvl = 0, lastLv = 0;
+let stream = null, ctx = null, proc = null, src = null, pcm = [], speech = false, loudN = 0, silentSince = 0, startedAt = 0, cancelled = false, cur = { lang: 'ru', key: 'base' };
+const send = (state, extra = {}) => { st = state; api.voiceState({ state, pct, level: lvl, ...extra }); };
+const idleLater = (ms = 3000) => setTimeout(() => { if (st !== 'listening' && st !== 'thinking') send('idle'); }, ms);
+
+function loadModel(key) {
+  if (asr && asrKey === key) return Promise.resolve(asr);
+  if (loadP && loadP.key === key) return loadP.p;
+  const files = {}; pct = 0; lastPct = -1;
+  const p = (async () => {
+    const { pipeline, env } = await import(TF);
+    env.allowLocalModels = false; env.useBrowserCache = true;
+    asr = await pipeline('automatic-speech-recognition', MODELS[key], {
+      progress_callback: e => {
+        if (e.status === 'progress' && e.total) {
+          files[e.file] = { l: e.loaded, t: e.total };
+          let l = 0, t = 0; for (const k in files) { l += files[k].l; t += files[k].t; }
+          pct = Math.min(99, Math.round(l / t * 100));
+          if (pct !== lastPct && (st === 'listening' || st === 'thinking')) { lastPct = pct; send(st); }
+        }
+      }
+    });
+    asrKey = key; pct = 100; return asr;
+  })();
+  loadP = { key, p };
+  p.catch(() => { if (loadP && loadP.key === key) loadP = null; });
+  return p;
+}
+
+async function start() {
+  const cfg = (await api.getSettings()).voice || {};
+  cur = { lang: cfg.lang === 'en' ? 'en' : 'ru', key: cfg.model === 'tiny' ? 'tiny' : 'base' };
+  cancelled = false; pcm = []; speech = false; loudN = 0; silentSince = 0; lvl = 0;
+  loadModel(cur.key).catch(() => {}); // модель грузится параллельно с записью
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch { send('error', { msg: 'Нет доступа к микрофону' }); return idleLater(5000); }
+  ctx = new AudioContext({ sampleRate: 16000 });
+  src = ctx.createMediaStreamSource(stream);
+  proc = ctx.createScriptProcessor(4096, 1, 1);
+  const mute = ctx.createGain(); mute.gain.value = 0;
+  startedAt = performance.now(); lastLv = 0;
+  proc.onaudioprocess = ev => {
+    if (st !== 'listening') return;
+    const d = ev.inputBuffer.getChannelData(0); pcm.push(new Float32Array(d));
+    let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i];
+    lvl = Math.sqrt(s / d.length);
+    const now = performance.now();
+    if (lvl > TH) { loudN++; if (loudN >= 2) speech = true; silentSince = 0; }
+    else { loudN = 0; if (speech && !silentSince) silentSince = now; }
+    if (speech && silentSince && now - silentSince > 2200) stopRec();
+    else if (!speech && now - startedAt > 10000) { cancelled = true; stopRec('Ничего не слышно'); }
+    else if (now - startedAt > 90000) stopRec();
+    if (st === 'listening' && now - lastLv > 120) { lastLv = now; send('listening'); }
+  };
+  src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+  send('listening');
+}
+
+async function stopRec(msg) {
+  if (st !== 'listening') return;
+  st = 'thinking';
+  try { proc.onaudioprocess = null; proc.disconnect(); src.disconnect(); } catch {}
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  const sr = ctx.sampleRate; try { ctx.close(); } catch {}
+  const total = pcm.reduce((a, b) => a + b.length, 0), audio = new Float32Array(total);
+  let o = 0; for (const b of pcm) { audio.set(b, o); o += b.length; } pcm = [];
+  if (cancelled) { if (msg) send('error', { msg }); else send('idle'); return idleLater(); }
+  if (!speech || total < sr * 0.6) { send('error', { msg: 'Ничего не слышно' }); return idleLater(); }
+  send('thinking');
+  try {
+    const m = await loadModel(cur.key);
+    send('thinking');
+    const out = await m(audio, { language: cur.lang === 'en' ? 'english' : 'russian', task: 'transcribe', chunk_length_s: 30, stride_length_s: 5 });
+    const text = String(out.text || '').trim();
+    if (!text || HALL.test(text)) { send('error', { msg: 'Не разобрал речь' }); return idleLater(); }
+    api.voiceText(text); send('done', { text }); idleLater(4000);
+  } catch (e) {
+    send('error', { msg: 'Не вышло распознать. Для первой загрузки модели нужен интернет' }); idleLater(6000);
+  }
+}
+
+api.onVoiceCmd(c => {
+  if (c === 'cancel') { if (st === 'listening') { cancelled = true; stopRec(); } return; }
+  if (c === 'toggle') { if (st === 'listening') stopRec(); else if (st !== 'thinking') start(); }
+});
+</script></body></html>

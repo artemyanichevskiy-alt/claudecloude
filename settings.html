@@ -1,0 +1,659 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Cloud You PC</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:transparent;overflow:hidden}body{color:#e8edf7;font-family:'Segoe UI',sans-serif;font-size:14px}
+#pop{position:fixed;inset:0 6px 6px 6px;display:flex;flex-direction:column;background:#12151c;border:2.5px solid #fff;border-top-width:0;border-radius:0 0 30px 30px;overflow:hidden;transform-origin:50% 0;animation:popIn .5s cubic-bezier(.2,1.25,.4,1)}
+#pop.out{animation:popOut .32s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes popIn{from{opacity:0;transform:scale(.22,.04)}55%{opacity:1}}
+@keyframes popOut{to{opacity:0;transform:scale(.22,.04)}}
+#sc{flex:1;overflow-y:auto;min-height:0}#sc::-webkit-scrollbar{width:8px}#sc::-webkit-scrollbar-thumb{background:#3a4357;border-radius:4px}
+header{padding:14px 20px;font-size:19px;font-weight:700;background:#000;color:#fff;border-bottom:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:space-between;flex:none}
+#xClose{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:50%;width:30px;height:30px;font-size:14px;cursor:pointer;padding:0}#xClose:hover{background:#e0443a}
+nav{display:flex;background:#1a1f2b;flex:none;overflow-x:auto}nav button{flex:1;padding:13px 2px;background:none;border:0;color:#9fb0c8;font-size:12.5px;cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:#fff;border-color:#38bdf8}
+section{display:none;padding:18px 20px}section.on{display:block}
+h3{margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#7dd3fc}h3:first-child{margin-top:0}
+label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}
+select,input[type=color]{background:#232a3a;color:#fff;border:1px solid #2f384d;border-radius:8px;padding:7px 9px;max-width:240px}
+input[type=range]{width:200px}
+button.b{background:#2b7fff;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:14px;cursor:pointer;margin:4px 6px 4px 0}
+button.b.red{background:#e0443a}button.b.gray{background:#2a3142}
+.radio{display:block;margin:7px 0}
+.sub{display:flex;gap:6px;margin-bottom:14px}.sub button{flex:1;padding:8px 4px;background:#232a3a;border:0;border-radius:8px;color:#9fb0c8;cursor:pointer;font-size:13px}.sub button.on{background:#2b7fff;color:#fff}
+.ss{display:none}.ss.on{display:block}
+input[type=number],input[type=time],input[type=text]{background:#232a3a;color:#fff;border:1px solid #2f384d;border-radius:8px;padding:7px 9px}
+input[type=number]{width:64px}.big{font-size:44px;font-weight:700;text-align:center;margin:10px 0;font-variant-numeric:tabular-nums}
+.item{display:flex;align-items:center;gap:10px;background:#1a1f2b;border-radius:10px;padding:10px 12px;margin:8px 0}.item .grow{flex:1}.item small{color:#8fa0b8;display:block}
+.item button{background:#2a3142;color:#fff;border:0;border-radius:8px;padding:6px 10px;cursor:pointer}
+.days label{display:inline-flex;margin:0 6px 0 0;gap:3px}
+#wp{width:100%;border-radius:10px;touch-action:none;display:block;margin-bottom:8px}
+
+.sr{display:flex;align-items:center;gap:10px;background:#1a1f2b;border-radius:10px;padding:7px 10px;margin:6px 0;cursor:pointer}.sr:hover{background:#232a3a}.sr.on{outline:2px solid #38bdf8}
+.sr img,.sr .nc{width:44px;height:44px;border-radius:8px;object-fit:cover;background:#2a3142;flex:none;display:flex;align-items:center;justify-content:center}
+.sr .grow{flex:1;min-width:0}.sr b,.sr small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sr small{color:#8fa0b8}.sr .tag{color:#5f7190;font-size:11px;flex:none}
+#mNow{display:none;background:linear-gradient(135deg,#1e3a8a,#0ea5e9);border-radius:14px;padding:12px;margin-bottom:14px;gap:12px;align-items:center}
+#mNow.on{display:flex}#mNow img,#mNow .nc{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#2a3142;display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}
+#mNow .grow{flex:1;min-width:0}#mNow b,#mNow small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mNow button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:50%;width:36px;height:36px;font-size:16px;cursor:pointer;margin-right:4px}
+#mSeek{width:100%;margin-top:6px}
+
+.nt{display:flex;align-items:flex-start;gap:8px;background:#1a1f2b;border-radius:10px;padding:8px 10px;margin:6px 0}
+.nt input[type=checkbox]{margin-top:3px}.nt .tx{flex:1;word-break:break-word;white-space:pre-wrap}.nt.done .tx{text-decoration:line-through;color:#6b7a92}
+.nt button{background:none;border:0;cursor:pointer;font-size:15px;opacity:.45;padding:2px 4px;color:#e8edf7}.nt button:hover,.nt button.on{opacity:1}
+#nTx{width:100%;min-height:64px;resize:vertical;background:#1a1f2b;color:#e8edf7;border:1px solid #2a3142;border-radius:10px;padding:8px;font:inherit}
+
+.sr .ib{background:none;border:0;cursor:pointer;font-size:17px;padding:4px 5px;color:#e8edf7;opacity:.55;flex:none;border-radius:8px}.sr .ib:hover,.sr .ib.on{opacity:1;background:rgba(255,255,255,.08)}
+#mSeg .b.on{background:#0ea5e9;color:#fff}
+#plMenu{position:fixed;z-index:50;background:#232a3a;border:1px solid #38425a;border-radius:12px;padding:8px;min-width:230px;max-width:290px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#plMenu .pi{padding:7px 10px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}#plMenu .pi:hover{background:#2e3750}
+#plMenu input{width:100%;margin-top:6px}
+.pcard{display:flex;align-items:center;gap:10px;background:#1a1f2b;border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer}.pcard:hover{background:#232a3a}.pcard .grow{flex:1}.pcard small{color:#8fa0b8;display:block}
+</style></head><body><div id="pop">
+<header>☁ Cloud You PC<button id="xClose" title="Закрыть">✕</button></header>
+<nav><button class="on" data-t="w">Погода</button><button data-t="s">Экран</button><button data-t="p">Явления</button><button data-t="o">Обои</button><button data-t="t">Таймер</button><button data-t="n">Уведомл.</button><button data-t="earth">Земля</button><button data-t="compass">Компас</button><button data-t="ymap">Карта</button><button data-t="mus">Музыка</button><button data-t="notes">Заметки</button><button data-t="remind">Напомин.</button><button data-t="fx">Курсы</button></nav>
+<div id="sc">
+<section id="w" class="on">
+ <h3>Время</h3>
+ <label>Часовой пояс <select id="tz"></select></label>
+ <h3>Погода</h3>
+ <label>Режим <select id="wm"><option value="auto">Авто (по интернету)</option><option value="manual">Вручную</option></select></label>
+ <label>Какая погода <select id="wt"><option value="clear">☀️ Ясно</option><option value="cloudy">☁️ Облачно</option><option value="rain">🌧 Дождь</option><option value="snow">❄️ Снег</option></select></label>
+ <h3>Облако</h3>
+ <label>Размер облака <input type="range" id="cs" min="50" max="200" step="5"><span id="csv"></span></label>
+ <label>Слева в облаке <select id="li"><option value="sky">☀️ Солнце / 🌙 фаза луны</option><option value="compass">🧭 Компас (направление ветра)</option></select></label>
+ <h3>Сила осадков</h3>
+ <label>Дождь и снег <input type="range" id="ps" min="10" max="250" step="10"><span id="psv"></span></label>
+ <h3>Ветер</h3>
+ <label>Режим <select id="nm"><option value="auto">Авто (по интернету)</option><option value="manual">Вручную</option></select></label>
+ <label>Сила ветра <input type="range" id="ws" min="0" max="100"><span id="wsv"></span></label>
+ <label>Куда дует, ° <input type="range" id="wd" min="0" max="359"><span id="wdv"></span></label>
+ <label>Иконки сдувает в корзину при сильном ветре <input type="checkbox" id="fall"></label>
+ <button class="b gray" id="dropNow">💨 Сдуть иконки сейчас</button><button class="b" id="back">🗂 Достать иконки</button>
+ <h3>Система</h3>
+ <label>Запускать вместе с Windows <input type="checkbox" id="auto"></label>
+</section>
+<section id="s">
+ <h3>Рамка экрана ноутбука</h3>
+ <label>Подсветить рамку <input type="checkbox" id="bon"></label>
+ <label>Стиль <select id="bs"><option value="rainbow">🌈 Радужная</option><option value="custom">Свой цвет</option></select></label>
+ <label>Свой цвет <input type="color" id="bc"></label>
+ <label>Толщина <input type="range" id="bw" min="2" max="24"><span id="bwv"></span></label>
+ <h3>Скриншот</h3>
+ <button class="b" id="shot">📸 Сделать скриншот</button>
+ <div style="color:#8fa0b8;margin-top:6px">Выдели область, рисуй прямо в рамке, нажми «Готово». Горячая клавиша: Ctrl+Shift+S</div>
+ <h3>Запись видео</h3>
+ <label class="radio"><span><input type="radio" name="rm" value="mic+pc" checked> 🎙 Микрофон + звуки ПК</span></label>
+ <label class="radio"><span><input type="radio" name="rm" value="pc"> 🔊 Только звуки ПК</span></label>
+ <label class="radio"><span><input type="radio" name="rm" value="mic"> 🎙 Только микрофон</span></label>
+ <label class="radio"><span><input type="radio" name="rm" value="none"> 🎞 Просто запись (без звука)</span></label>
+ <label>Микрофон <select id="mic"></select></label>
+ <button class="b" id="recGo">⏺ Начать запись</button><button class="b red" id="recStop">⏹ Стоп</button>
+</section>
+<section id="p">
+ <h3>Всегда идёт…</h3>
+ <label class="radio"><span><input type="radio" name="fw" value="off"> Как в реальной погоде / по настройкам</span></label>
+ <label class="radio"><span><input type="radio" name="fw" value="rain"> 🌧 Всегда дождь</span></label>
+ <label class="radio"><span><input type="radio" name="fw" value="snow"> ❄️ Всегда снег</span></label>
+ <h3>Ветер</h3>
+ <label>Всегда ветер <input type="checkbox" id="fwind"></label>
+ <label>Сила постоянного ветра <input type="range" id="fws" min="10" max="100"><span id="fwsv"></span></label>
+ <div style="color:#8fa0b8;margin-top:6px">При силе от 75 ветер сдувает иконки с рабочего стола (если это включено во вкладке «Погода»). Для лёгкого ветра ставь меньше.</div>
+</section>
+<section id="o">
+ <h3>Фото на обои</h3>
+ <button class="b" id="wpPick">📁 Загрузить фото</button><input type="file" id="wpFile" accept="image/*" hidden>
+ <label>Цвет фона (если без фото) <input type="color" id="wpBg" value="#1b2a49"></label>
+ <canvas id="wp"></canvas>
+ <div style="color:#8fa0b8;margin-bottom:6px">Предпросмотр — это ровно то, что будет на рабочем столе. Режим «Двигать» — тяни фото, чтобы выбрать обрезку.</div>
+ <label>Масштаб <input type="range" id="wpZoom" min="100" max="400" value="100"></label>
+ <h3>Рисовалка</h3>
+ <label>Режим <select id="wpMode"><option value="move">✋ Двигать фото</option><option value="draw">✏️ Рисовать</option><option value="erase">⌫ Ластик (стирает штрихи)</option></select></label>
+ <label>Цвет <input type="color" id="wpCol" value="#ff3b30"></label>
+ <label>Толщина <input type="range" id="wpSz" min="2" max="60" value="10"></label>
+ <button class="b gray" id="wpUndo">↩ Отменить штрих</button><button class="b gray" id="wpClear">🗑 Стереть всё</button>
+ <h3>Применить</h3>
+ <button class="b" id="wpSet">🖼 Поставить на обои</button><button class="b gray" id="wpRestore">↩ Вернуть прежние обои</button>
+ <div id="wpMsg" style="margin-top:8px"></div>
+</section>
+<section id="t">
+ <div class="sub"><button data-s="sw" class="on">Секундомер</button><button data-s="tm">Таймер</button><button data-s="al">Будильник</button><button data-s="ml">Мелодии</button></div>
+ <div class="ss on" id="sw">
+  <div class="big" id="swv">00:00.00</div>
+  <div style="text-align:center"><button class="b" id="swGo">▶ Старт</button><button class="b gray" id="swLap">🏁 Круг</button><button class="b red" id="swReset">⟲ Сброс</button></div>
+  <div id="swLaps"></div>
+ </div>
+ <div class="ss" id="tm">
+  <h3>Новый таймер</h3>
+  <label>Время <span><input type="number" id="th" min="0" max="99" value="0"> ч <input type="number" id="tmn" min="0" max="999" value="5"> мин <input type="number" id="ts" min="0" max="59" value="0"> с</span></label>
+  <div><button class="b gray" data-q="60">1 мин</button><button class="b gray" data-q="300">5 мин</button><button class="b gray" data-q="600">10 мин</button><button class="b gray" data-q="1800">30 мин</button></div>
+  <label>Название <input type="text" id="tl" placeholder="Например: пицца"></label>
+  <label>Мелодия <select id="tmMel"></select></label>
+  <label>Анимация <select id="tmAnim"></select></label>
+  <button class="b" id="tGo">⏱ Запустить таймер</button><button class="b gray" id="tTest">🔊 Проверить</button>
+  <h3>Идут сейчас</h3><div id="tList"></div>
+ </div>
+ <div class="ss" id="al">
+  <h3>Новый будильник</h3>
+  <label>Время <input type="time" id="at" value="07:30"></label>
+  <label>Название <input type="text" id="alb" placeholder="Например: вставать"></label>
+  <div class="days" id="aDays" style="margin:8px 0"></div>
+  <div style="color:#8fa0b8;margin-bottom:6px">Дни не выбраны — сработает один раз.</div>
+  <label>Мелодия <select id="alMel"></select></label>
+  <label>Анимация <select id="alAnim"></select></label>
+  <button class="b" id="aGo">⏰ Добавить будильник</button><button class="b gray" id="aTest">🔊 Проверить</button>
+  <h3>Мои будильники</h3><div id="aList"></div>
+ </div>
+ <div class="ss" id="ml">
+  <h3>Свои мелодии</h3>
+  <button class="b" id="melPick">🎵 Загрузить мелодию</button><input type="file" id="melFile" accept="audio/*" multiple hidden>
+  <div style="color:#8fa0b8">mp3, wav, ogg… После загрузки мелодия появится в списке у таймеров и будильников.</div>
+  <div id="melList"></div>
+  <h3>Встроенные</h3><div style="color:#cfd8e8">🔔 Классика · 📡 Радар · 🚨 Сирена · 🎵 Мелодия · 🔕 Тихий звон</div>
+ </div>
+</section>
+<section id="n">
+ <h3>Показ</h3>
+ <label>Показывать уведомления <input type="checkbox" id="nOn"></label>
+ <label>🌙 Не беспокоить (только в историю) <input type="checkbox" id="nDnd"></label>
+ <label>Звук <input type="checkbox" id="nSnd"></label>
+ <label>Где показывать <select id="nPos"><option value="top-right">Сверху справа</option><option value="top-left">Сверху слева</option><option value="bottom-right">Снизу справа</option><option value="bottom-left">Снизу слева</option></select></label>
+ <label>Сколько висит, сек <input type="range" id="nDur" min="2" max="20"><span id="nDurV"></span></label>
+ <h3>Откуда принимать</h3>
+ <label>🌐 Браузер <input type="checkbox" data-ns="browser"></label>
+ <label>🎮 Игры <input type="checkbox" data-ns="game"></label>
+ <label>🔔 Другие приложения <input type="checkbox" data-ns="other"></label>
+ <label>☁️ Cloud You (таймеры, скриншоты) <input type="checkbox" data-ns="app"></label>
+ <div><button class="b gray" data-nt="browser">Тест: браузер</button><button class="b gray" data-nt="game">Тест: игра</button><button class="b gray" data-nt="other">Тест: другое</button></div>
+ <h3>🌐 Подключить браузер</h3>
+ <div style="color:#8fa0b8;line-height:1.5">1. Нажми кнопку — откроется папка расширения.<br>2. В Chrome / Edge / Яндекс Браузере открой <b>chrome://extensions</b> (в Яндексе <b>browser://extensions</b>), включи «Режим разработчика».<br>3. «Загрузить распакованное» → выбери эту папку.<br>Уведомления сайтов (почта, чаты, соцсети) попадут в облако.</div>
+ <button class="b" id="nExt">📂 Открыть папку расширения</button>
+ <h3>🎮 Подключить игру / программу</h3>
+ <div style="color:#8fa0b8;line-height:1.5">Любая игра или программа шлёт уведомление запросом на локальный адрес (только с твоего ПК):</div>
+ <pre id="nCode" style="background:#0c0f15;padding:10px;border-radius:8px;overflow:auto;font-size:12px;user-select:text">POST http://127.0.0.1:17345/notify
+{"source":"game","app":"Моя игра","title":"Заголовок","text":"Текст"}
+
+PowerShell:
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:17345/notify -Body '{"source":"game","app":"Игра","title":"Привет","text":"Текст"}'
+
+JavaScript:
+fetch("http://127.0.0.1:17345/notify",{method:"POST",mode:"no-cors",body:JSON.stringify({source:"game",app:"Игра",title:"Привет",text:"Текст"})})</pre>
+ <h3>История</h3>
+ <button class="b red" id="nClear">🗑 Очистить историю</button>
+ <div id="nList"></div>
+</section>
+<section id="mus">
+ <div id="mNow"><div class="nc" id="mnC">🎵</div><div class="grow"><b id="mnT">—</b><small id="mnA">—</small><input type="range" id="mSeek" min="0" max="1000" value="0"><small id="mnS"></small></div>
+  <div><button id="mnP">⏮</button><button id="mnPl">▶</button><button id="mnN">⏭</button><button id="mnX">✕</button></div></div>
+ <div id="mSeg" style="display:flex;gap:6px;margin-bottom:10px"><button class="b on" data-v="search" style="margin:0;flex:1">🔍 Поиск</button><button class="b gray" data-v="liked" style="margin:0;flex:1">❤ Избранное</button><button class="b gray" data-v="pl" style="margin:0;flex:1">🎶 Плейлисты</button></div>
+ <div id="mvSearch"><div style="display:flex;gap:8px"><input type="text" id="mQ" placeholder="Название или исполнитель…" style="flex:1"><button class="b" id="mGo" style="margin:0">🔍 Найти</button></div>
+ <div id="mMsg" style="color:#8fa0b8;margin:8px 0">Нажми на песню — под облаком появится плеер. ❤ — лайк, ➕ — добавить в плейлист.</div>
+ <div id="mList"></div></div>
+ <div id="mvBody" style="display:none"></div>
+ <h3>Громкость</h3>
+ <label>🔊 <input type="range" id="mVol" min="0" max="100"><span id="mVolV"></span></label>
+ <h3>Своя песня с компьютера</h3>
+ <button class="b gray" id="mFile">📁 Выбрать аудиофайл</button><input type="file" id="mFileIn" accept="audio/*" hidden>
+ <div style="color:#8fa0b8;margin-top:6px">Лучше называть файл «Исполнитель - Название.mp3» — тогда текст найдётся автоматически. Из интернета проигрываются 30-секундные фрагменты (так отдают бесплатные каталоги iTunes и Deezer); свои файлы играют целиком.</div>
+</section>
+<section id="notes">
+ <h3>Новая заметка</h3>
+ <textarea id="nTx" placeholder="Что запомнить? (Ctrl+Enter — добавить)"></textarea>
+ <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button class="b" id="nAdd" style="margin:0">➕ Добавить</button>
+  <label style="margin:0"><input type="checkbox" id="nPin" checked> 📌 показывать в облаке</label></div>
+ <h3>🎙 Голосом</h3>
+ <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="b" id="vBtn" style="margin:0">🎙 Записать голосом</button><span id="vSt" style="color:#8fa0b8"></span></div>
+ <label>Язык речи <select id="vLang"><option value="ru">Русский</option><option value="en">English</option></select></label>
+ <label>Точность <select id="vModel"><option value="base">Точнее (≈80 МБ, медленнее)</option><option value="tiny">Быстрее (≈40 МБ)</option></select></label>
+ <label>Закреплять в облаке <input type="checkbox" id="vPin"></label>
+ <div style="color:#8fa0b8;margin-bottom:6px">Горячая клавиша <b>Ctrl+Shift+N</b> работает из любого места. Говори, потом замолчи на пару секунд — запись закончится сама, заметка появится в списке. При первом запуске скачивается модель распознавания (нужен интернет), потом она хранится в кэше.</div>
+ <h3>Мои заметки <span id="nCnt" style="color:#8fa0b8;font-weight:400"></span></h3>
+ <div id="nList"></div>
+ <button class="b gray" id="nClr">🧹 Убрать выполненные</button>
+ <div style="color:#8fa0b8;margin-top:8px">📌 закреплённые (до 4 штук) показываются в маленьком облаке под главным. Клик по заметке в облаке — отметить выполненной.</div>
+</section>
+<script>
+const $=id=>document.getElementById(id);let S;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));b.classList.add('on');$(b.dataset.t).classList.add('on')});
+(Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):['UTC']).forEach(z=>{const o=document.createElement('option');o.value=o.textContent=z;$('tz').appendChild(o)});
+function fill(){$('tz').value=S.timezone;$('wm').value=S.weatherMode;$('wt').value=S.weather;$('nm').value=S.windMode;
+ $('ws').value=S.windStrength;$('wsv').textContent=S.windStrength;$('wd').value=S.windDir;$('wdv').textContent=S.windDir;
+ $('cs').value=S.cloudScale||100;$('csv').textContent=($('cs').value)+'%';$('li').value=S.leftIcon||'sky';$('ps').value=S.precip==null?100:S.precip;$('psv').textContent=$('ps').value+'%';
+ $('fall').checked=S.iconsFall;$('auto').checked=S.autostart;
+ document.querySelectorAll('input[name=fw]').forEach(r=>r.checked=r.value===S.forceWeather);
+ $('fwind').checked=S.forceWind;$('fws').value=S.forceWindStrength;$('fwsv').textContent=S.forceWindStrength;
+ $('bon').checked=S.border.on;$('bs').value=S.border.style;$('bc').value=S.border.color;$('bw').value=S.border.width;$('bwv').textContent=S.border.width}
+api.getSettings().then(s=>{S=s;fill()});
+const set=p=>api.setSettings(p).then(s=>S=s);
+$('tz').onchange=e=>set({timezone:e.target.value});
+$('wm').onchange=e=>set({weatherMode:e.target.value});$('wt').onchange=e=>set({weather:e.target.value,weatherMode:'manual'}).then(fill);
+$('nm').onchange=e=>set({windMode:e.target.value});
+$('cs').oninput=e=>{$('csv').textContent=e.target.value+'%';set({cloudScale:+e.target.value})};
+$('li').onchange=e=>set({leftIcon:e.target.value});
+$('ps').oninput=e=>{$('psv').textContent=e.target.value+'%';set({precip:+e.target.value})};
+$('ws').oninput=e=>{$('wsv').textContent=e.target.value;set({windStrength:+e.target.value,windMode:'manual'})};
+$('wd').oninput=e=>{$('wdv').textContent=e.target.value;set({windDir:+e.target.value,windMode:'manual'})};
+$('fall').onchange=e=>set({iconsFall:e.target.checked});$('auto').onchange=e=>set({autostart:e.target.checked});
+$('dropNow').onclick=()=>api.dropIcons();$('back').onclick=()=>api.restoreIcons();
+$('bon').onchange=e=>set({border:{on:e.target.checked}});$('bs').onchange=e=>set({border:{style:e.target.value}});
+$('bc').oninput=e=>set({border:{color:e.target.value,style:'custom'}});$('bw').oninput=e=>{$('bwv').textContent=e.target.value;set({border:{width:+e.target.value}})};
+document.querySelectorAll('input[name=fw]').forEach(r=>r.onchange=()=>set({forceWeather:r.value}));
+$('fwind').onchange=e=>set({forceWind:e.target.checked});
+$('fws').oninput=e=>{$('fwsv').textContent=e.target.value;set({forceWindStrength:+e.target.value})};
+$('shot').onclick=()=>api.shotStart();
+(async()=>{try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop())}catch{}
+ const d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='audioinput');
+ $('mic').innerHTML=d.map(x=>`<option value="${x.deviceId}">${x.label||'Микрофон'}</option>`).join('')||'<option value="">Нет микрофона</option>'})();
+$('recGo').onclick=()=>api.recStart({mode:document.querySelector('input[name=rm]:checked').value,micId:$('mic').value});
+$('recStop').onclick=()=>api.recStop();
+
+/* ===== Обои ===== */
+const wc=$('wp'),wg=wc.getContext('2d');
+let wp={img:null,zoom:1,ox:0,oy:0,strokes:[]},scr={w:1920,h:1080,sf:1};
+wc.width=880;wc.height=495;
+api.screenSize().then(s=>{scr=s;wc.height=Math.round(880*s.h/s.w);drawWP()});
+function bounds(cw,ch){if(!wp.img)return[0,0];const iw=wp.img.naturalWidth,ih=wp.img.naturalHeight,b=Math.max(cw/iw,ch/ih)*wp.zoom;return[Math.max(0,(iw*b-cw)/2/cw),Math.max(0,(ih*b-ch)/2/ch)]}
+function renderWP(g,cw,ch){
+  g.fillStyle=$('wpBg').value;g.fillRect(0,0,cw,ch);
+  if(wp.img){const iw=wp.img.naturalWidth,ih=wp.img.naturalHeight,b=Math.max(cw/iw,ch/ih)*wp.zoom,dw=iw*b,dh=ih*b,[mx,my]=bounds(cw,ch);
+    const ox=Math.max(-mx,Math.min(mx,wp.ox)),oy=Math.max(-my,Math.min(my,wp.oy));
+    g.drawImage(wp.img,cw/2+ox*cw-dw/2,ch/2+oy*ch-dh/2,dw,dh)}
+  for(const s of wp.strokes){g.strokeStyle=s.c;g.lineWidth=s.w*cw;g.lineCap='round';g.lineJoin='round';g.beginPath();s.p.forEach((p,i)=>i?g.lineTo(p[0]*cw,p[1]*ch):g.moveTo(p[0]*cw,p[1]*ch));g.stroke()}
+}
+function drawWP(){renderWP(wg,wc.width,wc.height)}
+$('wpBg').oninput=drawWP;
+$('wpPick').onclick=()=>$('wpFile').click();
+$('wpFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{wp.img=im;wp.zoom=1;wp.ox=wp.oy=0;$('wpZoom').value=100;drawWP()};im.src=URL.createObjectURL(f);e.target.value=''};
+$('wpZoom').oninput=e=>{wp.zoom=e.target.value/100;const[mx,my]=bounds(wc.width,wc.height);wp.ox=Math.max(-mx,Math.min(mx,wp.ox));wp.oy=Math.max(-my,Math.min(my,wp.oy));drawWP()};
+const wpt=e=>{const r=wc.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+let drag=null,curS=null;
+function wpErase(p){const n=wp.strokes.length;wp.strokes=wp.strokes.filter(s=>!s.p.some(q=>Math.hypot((q[0]-p[0])*wc.width,(q[1]-p[1])*wc.height)<22));if(wp.strokes.length!==n)drawWP()}
+$('wpMode').onchange=e=>wc.style.cursor=e.target.value==='move'?'grab':'crosshair';
+wc.style.cursor='grab';
+wc.onpointerdown=e=>{wc.setPointerCapture(e.pointerId);const p=wpt(e),m=$('wpMode').value;
+  if(m==='move')drag={p,ox:wp.ox,oy:wp.oy};
+  else if(m==='draw'){curS={c:$('wpCol').value,w:+$('wpSz').value/880,p:[p,p]};wp.strokes.push(curS);drawWP()}
+  else wpErase(p)};
+wc.onpointermove=e=>{const p=wpt(e);
+  if(drag){const[mx,my]=bounds(wc.width,wc.height);wp.ox=Math.max(-mx,Math.min(mx,drag.ox+p[0]-drag.p[0]));wp.oy=Math.max(-my,Math.min(my,drag.oy+p[1]-drag.p[1]));drawWP()}
+  else if(curS){curS.p.push(p);drawWP()}
+  else if(e.buttons&&$('wpMode').value==='erase')wpErase(p)};
+wc.onpointerup=()=>{drag=null;curS=null};
+$('wpUndo').onclick=()=>{wp.strokes.pop();drawWP()};$('wpClear').onclick=()=>{wp.strokes=[];drawWP()};
+$('wpSet').onclick=async()=>{
+  $('wpMsg').textContent='Ставлю обои…';
+  const o=document.createElement('canvas');o.width=Math.round(scr.w*scr.sf);o.height=Math.round(scr.h*scr.sf);
+  renderWP(o.getContext('2d'),o.width,o.height);
+  const r=await api.wallSet(o.toDataURL('image/jpeg',.95));
+  $('wpMsg').textContent=r.ok?'✅ Обои установлены':'⚠️ Не вышло: '+r.err};
+$('wpRestore').onclick=async()=>{const r=await api.wallRestore();$('wpMsg').textContent=r.ok?'✅ Прежние обои вернулись':'⚠️ '+r.err};
+
+/* ===== Таймер / будильник ===== */
+document.querySelectorAll('.sub button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sub button,.ss').forEach(e=>e.classList.remove('on'));b.classList.add('on');$(b.dataset.s).classList.add('on')});
+const BUILTIN=[['classic','🔔 Классика'],['radar','📡 Радар'],['siren','🚨 Сирена'],['melody','🎵 Мелодия'],['chime','🔕 Тихий звон']];
+const ANIMS=[['legs','🏃 Будильник с ногами (закрывает экран)'],['shake','🚨 Мигающий экран'],['confetti','🎉 Конфетти'],['simple','💬 Просто сообщение']];
+const pad=n=>String(n).padStart(2,'0');
+const DN=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+$('aDays').innerHTML=DN.map((d,i)=>`<label><input type="checkbox" value="${i}">${d}</label>`).join('');
+function fillSel(){
+  for(const id of['tmMel','alMel']){const el=$(id),v=el.value;el.innerHTML=[...BUILTIN,...(S.melodies||[]).map(m=>[m.id,'🎶 '+m.name])].map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');if(v)el.value=v}
+  for(const id of['tmAnim','alAnim']){const el=$(id),v=el.value;if(!el.options.length)el.innerHTML=ANIMS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}
+}
+const fmtT=ms=>{ms=Math.max(0,Math.ceil(ms/1000));return pad(ms/3600|0)+':'+pad(ms%3600/60|0)+':'+pad(ms%60)};
+function renderLists(){
+  if(!S)return;fillSel();
+  $('tList').innerHTML=(S.timers||[]).map(t=>`<div class="item"><div class="grow"><b data-end="${t.endAt}">${fmtT(t.endAt-Date.now())}</b><small>${t.label||'Таймер'}</small></div><button data-rt="${t.id}">✕</button></div>`).join('')||'<small style="color:#8fa0b8">Нет запущенных таймеров</small>';
+  $('tList').querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>api.listOp({key:'timers',op:'remove',id:b.dataset.rt}));
+  $('aList').innerHTML=(S.alarms||[]).map(a=>`<div class="item"><div class="grow"><b style="font-size:22px">${a.time}</b><small>${a.label||'Будильник'} · ${(a.days&&a.days.length)?a.days.map(i=>DN[i]).join(' '):'один раз'}</small></div><input type="checkbox" data-ta="${a.id}" ${a.on?'checked':''}><button data-ra="${a.id}">✕</button></div>`).join('')||'<small style="color:#8fa0b8">Будильников нет</small>';
+  $('aList').querySelectorAll('[data-ta]').forEach(c=>c.onchange=()=>api.listOp({key:'alarms',op:'update',id:c.dataset.ta,item:{on:c.checked}}));
+  $('aList').querySelectorAll('[data-ra]').forEach(b=>b.onclick=()=>api.listOp({key:'alarms',op:'remove',id:b.dataset.ra}));
+  $('melList').innerHTML=(S.melodies||[]).map(m=>`<div class="item"><div class="grow">🎶 ${m.name}</div><button data-tm="${m.id}">🔊</button><button data-rm="${m.id}">✕</button></div>`).join('');
+  $('melList').querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>api.alarmTest({melody:b.dataset.tm,anim:'simple',label:'Проверка мелодии'}));
+  $('melList').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>api.melRemove(b.dataset.rm));
+  swRender();
+}
+api.onSettings(s=>{S=s;renderLists()});
+api.getSettings().then(()=>setTimeout(renderLists,50));
+// секундомер
+const swEl=()=>{const w=S.stopwatch;return w.elapsed+(w.running?Date.now()-w.startedAt:0)};
+const swFmt=ms=>pad(ms/60000|0)+':'+pad(ms/1000%60|0)+'.'+pad(ms%1000/10|0);
+function swRender(){if(!S||!S.stopwatch)return;$('swv').textContent=swFmt(swEl());$('swGo').textContent=S.stopwatch.running?'⏸ Пауза':'▶ Старт';
+  $('swLaps').innerHTML=S.stopwatch.laps.map((l,i)=>`<div class="item"><div class="grow">Круг ${i+1}</div><b>${swFmt(l)}</b></div>`).reverse().join('')}
+$('swGo').onclick=()=>{const w=S.stopwatch;set({stopwatch:w.running?{...w,running:false,elapsed:swEl()}:{...w,running:true,startedAt:Date.now()}}).then(swRender)};
+$('swLap').onclick=()=>{const w=S.stopwatch;if(!w.running&&!w.elapsed)return;set({stopwatch:{...w,laps:[...w.laps,swEl()]}}).then(swRender)};
+$('swReset').onclick=()=>set({stopwatch:{running:false,startedAt:0,elapsed:0,laps:[]}}).then(swRender);
+setInterval(()=>{if(!S)return;if(S.stopwatch)$('swv').textContent=swFmt(swEl());document.querySelectorAll('[data-end]').forEach(b=>b.textContent=fmtT(b.dataset.end-Date.now()))},100);
+// таймер
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const s=+b.dataset.q;$('th').value=s/3600|0;$('tmn').value=s%3600/60|0;$('ts').value=s%60});
+$('tGo').onclick=()=>{const ms=((+$('th').value*60+ +$('tmn').value)*60+ +$('ts').value)*1000;if(!ms)return;
+  api.listOp({key:'timers',op:'add',item:{label:$('tl').value,endAt:Date.now()+ms,total:ms,melody:$('tmMel').value,anim:$('tmAnim').value}});$('tl').value=''};
+$('tTest').onclick=()=>api.alarmTest({melody:$('tmMel').value,anim:$('tmAnim').value,label:$('tl').value||'Проверка',title:'Таймер завершён!'});
+// будильник
+$('aGo').onclick=()=>{if(!$('at').value)return;
+  api.listOp({key:'alarms',op:'add',item:{time:$('at').value,label:$('alb').value,days:[...document.querySelectorAll('#aDays input:checked')].map(c=>+c.value),on:true,melody:$('alMel').value,anim:$('alAnim').value}});$('alb').value=''};
+$('aTest').onclick=()=>api.alarmTest({melody:$('alMel').value,anim:$('alAnim').value,label:$('alb').value||'Проверка',title:'Будильник прозвенел!'});
+// мелодии
+$('melPick').onclick=()=>$('melFile').click();
+$('melFile').onchange=async e=>{for(const f of e.target.files){await api.melAdd({name:f.name.replace(/\.[^.]+$/,''),ext:f.name.split('.').pop(),buf:await f.arrayBuffer()})}e.target.value=''};
+
+/* ===== Уведомления ===== */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const setN=p=>set({notif:{...S.notif,...p,sources:{...S.notif.sources,...(p.sources||{})}}});
+function fillN(){const n=S.notif;$('nOn').checked=n.on;$('nDnd').checked=n.dnd;$('nSnd').checked=n.sound;$('nPos').value=n.pos;$('nDur').value=n.duration;$('nDurV').textContent=n.duration;
+  document.querySelectorAll('[data-ns]').forEach(c=>c.checked=n.sources[c.dataset.ns]!==false)}
+$('nOn').onchange=e=>setN({on:e.target.checked});$('nDnd').onchange=e=>setN({dnd:e.target.checked});$('nSnd').onchange=e=>setN({sound:e.target.checked});
+$('nPos').onchange=e=>setN({pos:e.target.value});$('nDur').oninput=e=>{$('nDurV').textContent=e.target.value;setN({duration:+e.target.value})};
+document.querySelectorAll('[data-ns]').forEach(c=>c.onchange=()=>setN({sources:{[c.dataset.ns]:c.checked}}));
+document.querySelectorAll('[data-nt]').forEach(b=>b.onclick=()=>api.notifTest(b.dataset.nt));
+$('nExt').onclick=()=>api.notifExt();$('nClear').onclick=()=>api.notifClear();
+const NI={browser:'🌐',game:'🎮',app:'☁️',other:'🔔'};
+function renderHist(h){$('nList').innerHTML=h.map(n=>`<div class="item"><div style="font-size:22px">${NI[n.source]||'🔔'}</div><div class="grow"><b>${esc(n.title)}</b><small>${esc(n.app)} · ${new Date(n.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small>${n.text?`<div style="color:#cfd8e8;margin-top:2px">${esc(n.text)}</div>`:''}</div></div>`).join('')||'<small style="color:#8fa0b8">Пока пусто</small>'}
+api.onNotifHistory(renderHist);api.notifHistory().then(renderHist);
+api.getSettings().then(()=>setTimeout(fillN,60));
+</script><section id="earth">
+ <canvas id="gl" width="340" height="340" style="display:block;margin:0 auto;cursor:grab;touch-action:none"></canvas>
+ <div style="text-align:center;color:#8fa0b8;margin:4px 0 10px">Крути глобус мышкой · 📍 — это ты</div>
+ <div class="item"><div class="grow"><small>IP-адрес</small><br><b id="gIp" style="font-size:20px">…</b></div><button id="gCp">Копировать</button></div>
+ <div class="item"><div class="grow"><small>Примерный адрес</small><br><b id="gAd">…</b><br><small id="gMore"></small></div></div>
+ <div style="display:flex;gap:8px;margin-top:8px"><button id="gMe" class="item" style="border:0;background:#2a3142;color:#fff;border-radius:8px;padding:8px 12px;cursor:pointer">📍 К моей метке</button><button id="gRf" style="border:0;background:#2a3142;color:#fff;border-radius:8px;padding:8px 12px;cursor:pointer">⟳ Обновить</button></div>
+ <small style="color:#8fa0b8;display:block;margin-top:8px">Адрес определяется по IP и точен до города, а не до дома.</small>
+</section><script>(()=>{
+const cv=document.getElementById('gl'),c=cv.getContext('2d',{willReadFrequently:true}),Z=340,R=150,D=Math.PI/180,g=i=>document.getElementById(i);
+let lon0=0,lat0=20,me=null,tex=null,drag=null,vis=false,t=0;
+function loadTex(){api.geoTex().then(u=>{if(!u)return;const im=new Image();im.onload=()=>{const o=document.createElement('canvas');o.width=im.width;o.height=im.height;const x=o.getContext('2d');x.drawImage(im,0,0);tex=x.getImageData(0,0,im.width,im.height)};im.src=u})}
+async function info(){g('gIp').textContent='…';const r=await api.geoGet();if(!r){g('gIp').textContent='нет интернета';g('gAd').textContent='не удалось определить';return}
+me=r;g('gIp').textContent=r.ip;g('gAd').textContent=[r.city,r.region,r.country].filter(Boolean).join(', ');g('gMore').textContent=[r.isp,r.tz,r.lat!=null?r.lat.toFixed(2)+', '+r.lon.toFixed(2):''].filter(Boolean).join(' · ');goMe()}
+function goMe(){if(me&&me.lat!=null){lon0=me.lon;lat0=me.lat}}
+function draw(){const im=c.createImageData(Z,Z),d=im.data,s0=Math.sin(lat0*D),c0=Math.cos(lat0*D),L0=lon0*D;
+for(let py=0;py<Z;py++)for(let px=0;px<Z;px++){const x=(px-Z/2)/R,y=-(py-Z/2)/R,rho=Math.hypot(x,y);if(rho>1)continue;const cc=Math.asin(rho),sc=Math.sin(cc),cs=Math.cos(cc);
+let lat=lat0*D,lon=L0;if(rho>1e-6){lat=Math.asin(cs*s0+y*sc*c0/rho);lon=L0+Math.atan2(x*sc,rho*c0*cs-y*s0*sc)}
+let r,gg,b;if(tex){let u=((lon/Math.PI+1)/2)%1;if(u<0)u+=1;const tx=(u*tex.width)|0,ty=Math.min(tex.height-1,((.5-lat/Math.PI)*tex.height)|0),k=(ty*tex.width+tx)*4;r=tex.data[k];gg=tex.data[k+1];b=tex.data[k+2]}
+else{const gr=(Math.abs((lat/D)%15)<1||Math.abs((lon/D)%15)<1);r=gr?90:20;gg=gr?140:50;b=gr?200:110}
+const sh=.35+.65*cs,i=(py*Z+px)*4;d[i]=r*sh;d[i+1]=gg*sh;d[i+2]=b*sh;d[i+3]=255}
+c.clearRect(0,0,Z,Z);const gl=c.createRadialGradient(Z/2,Z/2,R*.97,Z/2,Z/2,R*1.12);gl.addColorStop(0,'rgba(90,170,255,.55)');gl.addColorStop(1,'rgba(90,170,255,0)');c.fillStyle=gl;c.fillRect(0,0,Z,Z);
+c.putImageData(im,0,0);
+if(me&&me.lat!=null){const la=me.lat*D,lo=me.lon*D,cz=s0*Math.sin(la)+c0*Math.cos(la)*Math.cos(lo-L0);if(cz>0){const x=Z/2+R*Math.cos(la)*Math.sin(lo-L0),y=Z/2-R*(c0*Math.sin(la)-s0*Math.cos(la)*Math.cos(lo-L0)),p=(t%60)/60;
+c.strokeStyle='rgba(255,70,70,'+(1-p)+')';c.lineWidth=2;c.beginPath();c.arc(x,y,4+p*18,0,7);c.stroke();c.fillStyle='#ff3b3b';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(x,y,5,0,7);c.fill();c.stroke();c.font='20px sans-serif';c.fillText('📍',x-10,y-8)}}}
+function loop(){if(!vis)return;t++;if(!drag)lon0+=.15;draw();requestAnimationFrame(loop)}
+cv.onmousedown=e=>{drag={x:e.clientX,y:e.clientY};cv.style.cursor='grabbing'};
+window.addEventListener('mousemove',e=>{if(!drag)return;lon0-=(e.clientX-drag.x)*.4;lat0=Math.max(-85,Math.min(85,lat0+(e.clientY-drag.y)*.4));drag={x:e.clientX,y:e.clientY}});
+window.addEventListener('mouseup',()=>{drag=null;cv.style.cursor='grab'});
+g('gCp').onclick=()=>navigator.clipboard.writeText(g('gIp').textContent);g('gMe').onclick=goMe;g('gRf').onclick=info;
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{const on=b.dataset.t=='earth';if(on&&!vis){vis=true;if(!tex)loadTex();if(!me)info();loop()}else if(!on)vis=false}));
+})()</script><section id="compass">
+ <canvas id="cpc" width="340" height="340" style="display:block;margin:0 auto;cursor:crosshair;touch-action:none;max-width:100%"></canvas>
+ <div style="text-align:center;color:#8fa0b8;margin:4px 0 10px">Наведи курсор на компас туда, куда нужно — стрелка укажет туда и будет держать направление при повороте ноутбука</div>
+ <div class="item"><div class="grow"><small>Куда смотрит ноутбук</small><br><b id="cpH" style="font-size:22px">—</b></div><div class="grow"><small>Цель</small><br><b id="cpT" style="font-size:22px">—</b></div></div>
+ <div class="item"><div class="grow"><b id="cpTurn">Выбери направление на компасе</b><small id="cpSrc">Ищу датчик…</small></div></div>
+ <label><span><input type="checkbox" id="cpFollow" checked> Стрелка следует за курсором (клик — закрепить)</span></label>
+ <label>Цель, ° <span><input type="number" id="cpNum" min="0" max="359" placeholder="0–359"> <button class="b gray" id="cpN">Север</button><button class="b gray" id="cpX">Сбросить</button></span></label>
+ <h3>Ручной режим (если у ноутбука нет датчика)</h3>
+ <label>Поворот ноутбука <input type="range" id="cpSim" min="0" max="359" value="0"></label>
+ <button class="b gray" id="cpSensor">↩ Вернуться к датчику</button>
+ <small style="color:#8fa0b8;display:block;margin-top:8px">Компас есть не у каждого ноутбука. Если датчика нет, пользуйся ручным режимом.</small>
+</section>
+<section id="ymap">
+ <div style="text-align:center;font-size:64px;margin:20px 0 6px">🗺️</div>
+ <div style="text-align:center;font-size:16px;font-weight:600">Карта в облаке</div>
+ <div style="text-align:center;color:#8fa0b8;margin:8px 0 16px">Яндекс.Карты в окне-облаке. Окно открывается при нажатии на вкладку «Карта».</div>
+ <div style="text-align:center"><button class="b" id="mapOpen">☁ Открыть карту</button></div>
+</section><script>(()=>{
+const g=i=>document.getElementById(i),cv=g('cpc'),c=cv.getContext('2d'),Z=340,C=Z/2,D=Math.PI/180;
+let heading=0,shown=0,target=null,have=false,sim=false,vis=false,webS=null,fbTimer=0,lastSrc='',lastNone=false;
+try{const v=parseFloat(localStorage.getItem('cyCpTarget'));if(isFinite(v))target=v}catch{}
+const norm=a=>((a%360)+360)%360, diff=a=>{a=norm(a);return a>180?a-360:a};
+const NAMES=['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ'];
+const dirName=h=>NAMES[Math.round(norm(h)/45)%8];
+function setHeading(h,src){if(sim)return;heading=norm(h);if(!have)shown=heading;have=true;if(src!==lastSrc){lastSrc=src;g('cpSrc').textContent='Источник: '+src}}
+function fromQuat(q){const x=q[0],y=q[1],z=q[2],w=q[3];
+ const Yv=[2*(x*y-z*w),1-2*(x*x+z*z)],Zv=[2*(x*z+y*w),2*(y*z-x*w)];
+ const e=Yv[0]-Zv[0],n=Yv[1]-Zv[1];if(Math.hypot(e,n)<.05)return null;return Math.atan2(e,n)/D}
+function startWeb(){
+ if(webS)return;
+ try{const s=new AbsoluteOrientationSensor({frequency:30,referenceFrame:'device'});
+  s.onreading=()=>{const h=s.quaternion&&fromQuat(s.quaternion);if(h!=null)setHeading(h,'датчик ориентации')};
+  s.onerror=()=>{};s.start();webS=s}catch{}
+ window.addEventListener('deviceorientationabsolute',onDO);
+}
+function onDO(e){if(e.alpha==null||have&&lastSrc!=='датчик ориентации (событие)')return;setHeading(360-e.alpha,'датчик ориентации (событие)')}
+function stopWeb(){if(webS){try{webS.stop()}catch{}webS=null}window.removeEventListener('deviceorientationabsolute',onDO)}
+function startAll(){have=false;lastSrc='';lastNone=false;g('cpSrc').textContent='Ищу датчик…';startWeb();
+ clearTimeout(fbTimer);fbTimer=setTimeout(()=>{if(!have&&!sim)api.compassStart()},2500)}
+function stopAll(){clearTimeout(fbTimer);stopWeb();api.compassStop()}
+api.onCompass(h=>{if(h==null){lastNone=true;if(!have&&!sim)g('cpSrc').textContent='Датчик не найден — используй ручной режим';return}setHeading(h,'датчик Windows')});
+
+function setTarget(t){target=t==null?null:norm(t);try{if(target==null)localStorage.removeItem('cyCpTarget');else localStorage.setItem('cyCpTarget',target)}catch{}}
+function angleAt(e){const r=cv.getBoundingClientRect(),k=Z/r.width,dx=(e.clientX-r.left)*k-C,dy=(e.clientY-r.top)*k-C;
+ if(Math.hypot(dx,dy)<18)return null;return norm(Math.atan2(dx,-dy)/D+shown)}
+let hov=null,down=false;
+cv.addEventListener('mousemove',e=>{hov=angleAt(e);if(hov!=null&&(down||g('cpFollow').checked))setTarget(hov)});
+cv.addEventListener('mousedown',e=>{down=true;const a=angleAt(e);if(a!=null)setTarget(a)});
+window.addEventListener('mouseup',()=>down=false);
+cv.addEventListener('mouseleave',()=>hov=null);
+g('cpN').onclick=()=>setTarget(0);g('cpX').onclick=()=>setTarget(null);
+g('cpNum').onchange=()=>{const v=parseFloat(g('cpNum').value);if(isFinite(v))setTarget(v)};
+g('cpSim').oninput=()=>{sim=true;heading=+g('cpSim').value;if(!have){shown=heading}have=true;g('cpSrc').textContent='Источник: ручной режим'};
+g('cpSensor').onclick=()=>{sim=false;startAll()};
+
+function draw(){
+ shown=norm(shown+diff(heading-shown)*.18);
+ c.clearRect(0,0,Z,Z);
+ const R=140;
+ c.save();c.translate(C,C);c.rotate(-shown*D);
+ const bg=c.createRadialGradient(0,0,10,0,0,R);bg.addColorStop(0,'#26324a');bg.addColorStop(1,'#1a2133');
+ c.fillStyle=bg;c.beginPath();c.arc(0,0,R,0,7);c.fill();c.strokeStyle='#38bdf8';c.lineWidth=3;c.stroke();
+ for(let a=0;a<360;a+=5){const big=a%30===0,L=big?14:7;c.strokeStyle=big?'#cfe3ff':'#5d6e8c';c.lineWidth=big?2:1;
+  c.save();c.rotate(a*D);c.beginPath();c.moveTo(0,-R+3);c.lineTo(0,-R+3+L);c.stroke();c.restore()}
+ c.font='bold 22px Segoe UI';c.textAlign='center';c.textBaseline='middle';
+ [['С',0,'#ff5252'],['В',90,'#e8edf7'],['Ю',180,'#e8edf7'],['З',270,'#e8edf7']].forEach(([t,a,col])=>{
+  c.save();c.rotate(a*D);c.translate(0,-R+38);c.fillStyle=col;c.fillText(t,0,0);c.restore()});
+ if(hov!=null&&(g('cpFollow').checked===false||true)){c.save();c.rotate(hov*D);c.setLineDash([5,6]);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.beginPath();c.moveTo(0,0);c.lineTo(0,-R+4);c.stroke();c.restore()}
+ if(target!=null){c.save();c.rotate(target*D);
+  c.fillStyle='#ffd93d';c.strokeStyle='#fff';c.lineWidth=2;
+  c.beginPath();c.moveTo(0,-R+16);c.lineTo(14,-R+62);c.lineTo(5,-R+56);c.lineTo(5,0);c.lineTo(-5,0);c.lineTo(-5,-R+56);c.lineTo(-14,-R+62);c.closePath();c.fill();c.stroke();c.restore()}
+ c.restore();
+ c.fillStyle='#fff';c.beginPath();c.arc(C,C,6,0,7);c.fill();c.fillStyle='#2b7fff';c.beginPath();c.arc(C,C,3,0,7);c.fill();
+ c.fillStyle='#ff5252';c.beginPath();c.moveTo(C,C-R-10);c.lineTo(C-9,C-R-26);c.lineTo(C+9,C-R-26);c.closePath();c.fill();
+ g('cpH').textContent=have?Math.round(heading)+'° '+dirName(heading):'—';
+ g('cpT').textContent=target==null?'—':Math.round(target)+'° '+dirName(target);
+ if(document.activeElement!==g('cpNum'))g('cpNum').value=target==null?'':Math.round(target);
+ const t=g('cpTurn');
+ if(target==null)t.textContent='Выбери направление на компасе';
+ else if(!have)t.textContent='Жду показаний датчика…';
+ else{const d=diff(target-heading),ad=Math.abs(Math.round(d));t.textContent=ad<4?'✅ Ты смотришь точно в цель':(d>0?'Поверни вправо на ':'Поверни влево на ')+ad+'°'}
+}
+function loop(){if(!vis)return;draw();requestAnimationFrame(loop)}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+ const on=b.dataset.t==='compass';
+ if(on&&!vis){vis=true;if(!sim)startAll();loop()}else if(!on&&vis){vis=false;stopAll()}
+ if(b.dataset.t==='ymap')api.openMap()}));
+g('mapOpen').onclick=()=>api.openMap();
+})()</script><script>(()=>{
+const g=i=>document.getElementById(i);
+let res=[],st=null,view='search',openPl=null,M={liked:[],playlists:[]},seeking=false;
+const mmss=t=>{t=Math.max(0,t|0);return (t/60|0)+':'+String(t%60).padStart(2,'0')};
+const saveM=()=>api.setSettings({music:M});
+const isLiked=t=>M.liked.some(x=>x.id===t.id);
+const slim=t=>({id:t.id,title:t.title,artist:t.artist,album:t.album||'',cover:t.cover||'',url:t.url,dur:t.dur||0,src:t.src||''});
+const play=(list,i)=>api.musicCmd({type:'queue',list,i});
+function closeMenu(){const m=g('plMenu');if(m)m.remove()}
+document.addEventListener('click',e=>{if(!e.target.closest('#plMenu')&&!e.target.closest('.ib'))closeMenu()});
+function plMenu(t,anchor){closeMenu();const m=document.createElement('div');m.id='plMenu';
+  const draw=()=>{m.innerHTML='';const h=document.createElement('div');h.style.cssText='color:#8fa0b8;font-size:12px;margin:0 4px 4px';h.textContent='Добавить в плейлист:';m.appendChild(h);
+    M.playlists.forEach(p=>{const has=p.tracks.some(x=>x.id===t.id);const d=document.createElement('div');d.className='pi';d.innerHTML='<span></span><span>'+(has?'✓':'')+'</span>';d.firstChild.textContent=p.name;
+      d.onclick=()=>{if(has)p.tracks=p.tracks.filter(x=>x.id!==t.id);else p.tracks.push(slim(t));saveM();draw();render()};m.appendChild(d)});
+    const inp=document.createElement('input');inp.type='text';inp.placeholder='＋ Новый плейлист и добавить (Enter)';
+    inp.onkeydown=e=>{if(e.key==='Enter'&&inp.value.trim()){M.playlists.push({id:Date.now(),name:inp.value.trim().slice(0,40),tracks:[slim(t)]});saveM();draw();render()}};m.appendChild(inp);setTimeout(()=>inp.focus(),0)};
+  draw();document.body.appendChild(m);const r=anchor.getBoundingClientRect();
+  m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,r.right-m.offsetWidth))+'px';m.style.top=Math.min(innerHeight-m.offsetHeight-8,r.bottom+4)+'px'}
+function row(list,i,opts={}){const t=list[i];
+  const d=document.createElement('div');d.className='sr'+(st&&st.title===t.title&&st.artist===t.artist?' on':'');
+  const c=document.createElement(t.cover?'img':'div');if(t.cover){c.src=t.cover;c.loading='lazy'}else{c.className='nc';c.textContent='🎵'}
+  const m=document.createElement('div');m.className='grow';const b=document.createElement('b');b.textContent=t.title;const sm=document.createElement('small');sm.textContent=[t.artist,t.album].filter(Boolean).join(' · ');m.append(b,sm);
+  const lk=document.createElement('button');lk.className='ib'+(isLiked(t)?' on':'');lk.textContent=isLiked(t)?'❤️':'🤍';lk.title='Лайк';
+  lk.onclick=e=>{e.stopPropagation();if(isLiked(t))M.liked=M.liked.filter(x=>x.id!==t.id);else M.liked.unshift(slim(t));saveM();render()};
+  const ad=document.createElement('button');ad.className='ib';ad.textContent='➕';ad.title='В плейлист';ad.onclick=e=>{e.stopPropagation();plMenu(t,ad)};
+  d.append(c,m,lk,ad);
+  if(opts.remove){const x=document.createElement('button');x.className='ib';x.textContent='✕';x.title='Убрать из плейлиста';x.onclick=e=>{e.stopPropagation();opts.remove(t);saveM();render()};d.appendChild(x)}
+  d.onclick=()=>play(list,i);return d}
+function head(txt,btns){const h=document.createElement('div');h.style.cssText='display:flex;gap:8px;align-items:center;margin:4px 0 8px';const s=document.createElement('b');s.style.flex='1';s.textContent=txt;h.appendChild(s);
+  btns.forEach(([l,f])=>{const b=document.createElement('button');b.className='b gray';b.style.margin='0';b.textContent=l;b.onclick=f;h.appendChild(b)});return h}
+function render(){
+  document.querySelectorAll('#mSeg button').forEach(b=>{const on=b.dataset.v===view;b.classList.toggle('on',on);b.classList.toggle('gray',!on)});
+  g('mvSearch').style.display=view==='search'?'':'none';g('mvBody').style.display=view==='search'?'none':'';
+  if(view==='search'){const L=g('mList');L.innerHTML='';res.forEach((t,i)=>L.appendChild(row(res,i)));return}
+  const B=g('mvBody');B.innerHTML='';
+  if(view==='liked'){
+    B.appendChild(head(`❤ Избранное (${M.liked.length})`,M.liked.length?[['▶ Играть всё',()=>play(M.liked,0)]]:[]));
+    if(!M.liked.length)B.insertAdjacentHTML('beforeend','<div style="color:#8fa0b8">Пока пусто. Нажми 🤍 у любой песни — или на ❤ в плеере под облаком.</div>');
+    M.liked.forEach((t,i)=>B.appendChild(row(M.liked,i)));return}
+  const pl=M.playlists.find(p=>p.id===openPl);
+  if(pl){
+    B.appendChild(head('🎶 '+pl.name+` (${pl.tracks.length})`,[['← Назад',()=>{openPl=null;render()}],...(pl.tracks.length?[['▶ Играть',()=>play(pl.tracks,0)]]:[]),['🗑',()=>{if(confirm('Удалить плейлист «'+pl.name+'»?')){M.playlists=M.playlists.filter(p=>p!==pl);openPl=null;saveM();render()}}]]));
+    if(!pl.tracks.length)B.insertAdjacentHTML('beforeend','<div style="color:#8fa0b8">Плейлист пуст. Найди песню и нажми ➕.</div>');
+    pl.tracks.forEach((t,i)=>B.appendChild(row(pl.tracks,i,{remove:x=>{pl.tracks=pl.tracks.filter(z=>z.id!==x.id)}})));return}
+  const box=document.createElement('div');box.style.cssText='display:flex;gap:8px;margin-bottom:8px';
+  const inp=document.createElement('input');inp.type='text';inp.placeholder='Название нового плейлиста…';inp.style.flex='1';
+  const mk=()=>{const n=inp.value.trim().slice(0,40);if(!n)return;const p={id:Date.now(),name:n,tracks:[]};M.playlists.push(p);saveM();openPl=p.id;render()};
+  const bt=document.createElement('button');bt.className='b';bt.style.margin='0';bt.textContent='➕ Создать';bt.onclick=mk;inp.onkeydown=e=>{if(e.key==='Enter')mk()};box.append(inp,bt);B.appendChild(box);
+  if(!M.playlists.length)B.insertAdjacentHTML('beforeend','<div style="color:#8fa0b8">Плейлистов пока нет. Создай первый — или нажми ➕ у песни и сразу введи название.</div>');
+  M.playlists.forEach(p=>{const d=document.createElement('div');d.className='pcard';d.innerHTML='<span style="font-size:24px">🎶</span><div class="grow"><b></b><small></small></div><span>›</span>';
+    d.querySelector('b').textContent=p.name;d.querySelector('small').textContent=p.tracks.length+' песен';d.onclick=()=>{openPl=p.id;render()};B.appendChild(d)})}
+document.querySelectorAll('#mSeg button').forEach(b=>b.onclick=()=>{view=b.dataset.v;openPl=null;render()});
+async function go(){const q=g('mQ').value.trim();if(!q)return;g('mMsg').textContent='Ищу…';g('mList').innerHTML='';
+  let r=[];try{r=await api.musicSearch(q)}catch{}
+  res=r;g('mMsg').textContent=r.length?`Найдено: ${r.length}. Нажми на песню, чтобы включить.`:'Ничего не нашлось (или нет интернета). Попробуй другой запрос.';render()}
+g('mGo').onclick=go;g('mQ').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+function upd(){const on=!!(st&&st.title);g('mNow').classList.toggle('on',on);if(!on)return;
+  g('mnT').textContent=st.title;g('mnA').textContent=st.artist||'';
+  const c=g('mNow').firstElementChild;
+  if(c.dataset.u!==(st.cover||'')){const n=st.cover?Object.assign(document.createElement('img'),{src:st.cover}):Object.assign(document.createElement('div'),{className:'nc',textContent:'🎵'});n.id='mnC';n.dataset.u=st.cover||'';c.replaceWith(n)}
+  g('mnPl').textContent=st.playing?'⏸':'▶';
+  if(!seeking)g('mSeek').value=st.dur?Math.round(st.t/st.dur*1000):0;
+  g('mnS').textContent=mmss(st.t)+' / '+mmss(st.dur)+(st.lyrics?(st.synced?' · текст по строкам':st.approx?' · текст (примерная подсветка)':''):' · текст не найден');
+  const key=st.title+'|'+st.artist;if(upd.k!==key){upd.k=key;if(!document.getElementById('plMenu'))render()}}
+g('mnPl').onclick=()=>api.musicCmd({type:'toggle'});g('mnN').onclick=()=>api.musicCmd({type:'next'});g('mnP').onclick=()=>api.musicCmd({type:'prev'});g('mnX').onclick=()=>api.musicCmd({type:'close'});
+g('mSeek').oninput=()=>{seeking=true};g('mSeek').onchange=()=>{api.musicCmd({type:'seek',p:g('mSeek').value/1000});seeking=false};
+g('mVol').oninput=()=>{const v=g('mVol').value/100;g('mVolV').textContent=g('mVol').value+'%';api.musicCmd({type:'vol',v})};
+g('mVol').onchange=()=>api.setSettings({musicVol:g('mVol').value/100});
+g('mFile').onclick=()=>g('mFileIn').click();
+g('mFileIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;const buf=await f.arrayBuffer();api.musicCmd({type:'file',buf,name:f.name});e.target.value=''};
+api.onMusicState(s=>{st=s;upd()});api.musicGet().then(s=>{if(s){st=s;upd()}});
+const loadM=s=>{M=s.music||{liked:[],playlists:[]};M.liked=M.liked||[];M.playlists=M.playlists||[]};
+api.getSettings().then(s=>{loadM(s);const v=Math.round((s.musicVol==null?.8:s.musicVol)*100);g('mVol').value=v;g('mVolV').textContent=v+'%';render()});
+api.onSettings(s=>{loadM(s);if(!document.getElementById('plMenu'))render()});
+})()</script>
+<script>(()=>{
+const g=i=>document.getElementById(i);let N=[];
+const save=()=>api.setSettings({notes:N});
+function render(){const L=g('nList');L.innerHTML='';
+  const arr=[...N].sort((a,b)=>(a.done-b.done)||(b.pin-a.pin)||(b.id-a.id));
+  g('nCnt').textContent=N.length?`(${N.filter(n=>!n.done).length} активных)`:'';
+  if(!N.length){L.innerHTML='<div style="color:#8fa0b8">Пока пусто.</div>';return}
+  arr.forEach(n=>{const d=document.createElement('div');d.className='nt'+(n.done?' done':'');
+    const c=document.createElement('input');c.type='checkbox';c.checked=!!n.done;c.onchange=()=>{n.done=c.checked;save();render()};
+    const t=document.createElement('div');t.className='tx';t.textContent=n.text;
+    const p=document.createElement('button');p.textContent='📌';p.title='Показывать в облаке';p.className=n.pin?'on':'';p.onclick=()=>{n.pin=!n.pin;save();render()};
+    const x=document.createElement('button');x.textContent='✕';x.title='Удалить';x.onclick=()=>{N=N.filter(z=>z.id!==n.id);save();render()};
+    d.append(c,t,p,x);L.appendChild(d)})}
+function add(){const v=g('nTx').value.trim();if(!v)return;N.push({id:Date.now(),text:v.slice(0,300),pin:g('nPin').checked,done:false});g('nTx').value='';save();render()}
+g('nAdd').onclick=add;g('nTx').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();add()}});
+g('nClr').onclick=()=>{N=N.filter(n=>!n.done);save();render()};
+api.getSettings().then(s=>{N=s.notes||[];render()});
+api.onSettings(s=>{N=s.notes||[];render()});
+})()</script>
+<section id="remind">
+ <h3>Напоминания</h3>
+ <div style="color:#8fa0b8;margin-bottom:6px">Облако подпрыгнет и выдвинет сообщение справа от себя. Можно отложить на 10 минут.</div>
+ <div id="rmList"></div>
+ <h3>Быстро добавить</h3>
+ <div id="rmPresets"></div>
+ <h3>Своё напоминание</h3>
+ <label>Текст <input type="text" id="rmTx" placeholder="Например: позвонить маме" style="width:260px"></label>
+ <label>Каждые, мин <input type="number" id="rmEv" min="1" max="1440" value="60"></label>
+ <button class="b" id="rmAdd">➕ Добавить</button>
+ <h3>Когда напоминать</h3>
+ <label>В течение дня <span><input type="time" id="rmFrom"> — <input type="time" id="rmTo"></span></label>
+ <label>Звук <input type="checkbox" id="rmSnd"></label>
+</section>
+<section id="fx">
+ <h3>Курсы валют</h3>
+ <label>Показывать слева от облака <input type="checkbox" id="fxOn"></label>
+ <label>В какой валюте считать <select id="fxBase"></select></label>
+ <h3>Что показывать</h3>
+ <div id="fxList" style="display:grid;grid-template-columns:1fr 1fr;gap:2px 14px"></div>
+ <h3>Сейчас</h3>
+ <div id="fxNow" style="color:#cfd8e8;line-height:1.7"></div>
+ <div style="color:#8fa0b8;margin-top:8px">Курсы обновляются раз в 30 минут (нужен интернет), источник — открытые данные в сети. Клик по плашке рядом с облаком — обновить сразу.</div>
+</section>
+<script>(()=>{
+const g=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ===== Напоминания ===== */
+let R=[],C={from:'09:00',to:'22:00',sound:true};
+const saveR=()=>api.setSettings({reminders:R}),saveC=()=>api.setSettings({remindCfg:C});
+const PRE=[['💧','Пить воду','Выпей воды',60],['🤸','Размяться','Разомнись — встань и потянись',45],['👀','Глаза','Дай глазам отдохнуть — посмотри вдаль',20],['🚶','Пройтись','Пройдись по комнате',90],['🍽','Поесть','Пора поесть',240]];
+g('rmPresets').innerHTML=PRE.map((p,i)=>`<button class="b gray" data-p="${i}">${p[0]} ${p[1]}</button>`).join('');
+g('rmPresets').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[+b.dataset.p];addR(p[0],p[2],p[3])};
+function addR(icon,text,every){R.push({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),icon,text,every:Math.max(1,Math.min(1440,+every||60)),on:true});saveR();renderR()}
+g('rmAdd').onclick=()=>{const t=g('rmTx').value.trim();if(!t)return;addR('🔔',t.slice(0,120),g('rmEv').value);g('rmTx').value=''};
+function renderR(){const L=g('rmList');
+  if(!R.length){L.innerHTML='<div style="color:#8fa0b8;margin:8px 0">Пока нет напоминаний — добавь ниже.</div>';return}
+  L.innerHTML='';
+  R.forEach(r=>{const d=document.createElement('div');d.className='item';
+    d.innerHTML=`<span style="font-size:22px">${esc(r.icon||'🔔')}</span><div class="grow">${esc(r.text)}<small>каждые <input type="number" min="1" max="1440" value="${r.every}" style="width:64px"> мин</small></div><input type="checkbox" ${r.on?'checked':''} title="Включено"><button title="Показать сейчас">🔊</button><button title="Удалить">✕</button>`;
+    const [num,chk]=d.querySelectorAll('input'),[tb,xb]=d.querySelectorAll('button');
+    num.onchange=()=>{r.every=Math.max(1,Math.min(1440,+num.value||60));num.value=r.every;saveR()};
+    chk.onchange=()=>{r.on=chk.checked;saveR()};
+    tb.onclick=()=>api.remindTest({icon:r.icon,text:r.text});
+    xb.onclick=()=>{R=R.filter(z=>z.id!==r.id);saveR();renderR()};
+    L.appendChild(d)})}
+g('rmFrom').onchange=()=>{C.from=g('rmFrom').value||'09:00';saveC()};
+g('rmTo').onchange=()=>{C.to=g('rmTo').value||'22:00';saveC()};
+g('rmSnd').onchange=()=>{C.sound=g('rmSnd').checked;saveC()};
+
+/* ===== Курсы валют ===== */
+const CUR=[['USD','Доллар США'],['EUR','Евро'],['CNY','Юань'],['GBP','Фунт'],['JPY','Иена'],['RUB','Рубль'],['TRY','Турецкая лира'],['KZT','Тенге'],['UAH','Гривна'],['BYN','Бел. рубль'],['PLN','Злотый'],['CHF','Швейц. франк'],['AED','Дирхам ОАЭ'],['INR','Рупия'],['KRW','Вона'],['CAD','Канад. доллар'],['AUD','Австрал. доллар'],['GEL','Лари'],['AMD','Драм']];
+const BASES=['RUB','USD','EUR','UAH','KZT','BYN','GEL','PLN'];
+let F={on:false,base:'RUB',list:['USD','EUR']};
+const saveF=()=>{api.setSettings({fx:F});nowFx()};
+g('fxBase').innerHTML=BASES.map(c=>`<option>${c}</option>`).join('');
+g('fxList').innerHTML=CUR.map(([c,n])=>`<label style="margin:3px 0"><span><input type="checkbox" value="${c}"> ${c} · ${n}</span></label>`).join('');
+g('fxOn').onchange=()=>{F.on=g('fxOn').checked;saveF()};
+g('fxBase').onchange=()=>{F.base=g('fxBase').value;saveF()};
+g('fxList').onchange=()=>{F.list=[...g('fxList').querySelectorAll('input:checked')].map(i=>i.value);saveF()};
+let fxT=0;
+function nowFx(){clearTimeout(fxT);fxT=setTimeout(async()=>{
+  const box=g('fxNow');if(!F.list.length){box.textContent='Ничего не выбрано.';return}
+  box.textContent='Загружаю…';let r=null;try{r=await api.fxGet(F.base,false)}catch{}
+  if(!r||!r.rates){box.textContent='Не удалось получить курсы (нет интернета?).';return}
+  box.innerHTML=F.list.filter(c=>c!==F.base).map(c=>r.rates[c]?`1 ${c} = <b>${(1/r.rates[c]).toFixed(1/r.rates[c]>=1?2:4)}</b> ${F.base}`:`${c} — нет данных`).join('<br>')||'Выбери валюты, отличные от базовой.'},300)}
+
+/* ===== Голосовые заметки ===== */
+let V={lang:'ru',model:'base',autoPin:true};
+const saveV=()=>api.setSettings({voice:V});
+g('vLang').onchange=()=>{V.lang=g('vLang').value;saveV()};
+g('vModel').onchange=()=>{V.model=g('vModel').value;saveV()};
+g('vPin').onchange=()=>{V.autoPin=g('vPin').checked;saveV()};
+g('vBtn').onclick=()=>api.voiceToggle();
+function vUp(s){const st=s.state;g('vBtn').textContent=st==='listening'?'⏹ Готово':'🎙 Записать голосом';
+  let t={loading:'⏬ Загружаю модель…',listening:'🎙 Слушаю… замолчи на пару секунд — запись закончится сама',thinking:'⏳ Распознаю…'}[st]||'';
+  if(st==='error')t='⚠️ '+(s.msg||'');if(st==='done')t='✅ '+(s.text||'');
+  if((st==='thinking'||st==='listening')&&s.pct>0&&s.pct<100)t+=` (модель ${s.pct}%)`;
+  g('vSt').textContent=t}
+api.onVoiceState(vUp);api.voiceGet().then(s=>s&&vUp(s));
+
+api.getSettings().then(s=>{
+  R=(s.reminders||[]).map(x=>({...x}));C={...C,...(s.remindCfg||{})};
+  g('rmFrom').value=C.from;g('rmTo').value=C.to;g('rmSnd').checked=C.sound!==false;renderR();
+  F={...F,...(s.fx||{})};g('fxOn').checked=!!F.on;g('fxBase').value=F.base;
+  g('fxList').querySelectorAll('input').forEach(i=>i.checked=(F.list||[]).includes(i.value));nowFx();
+  V={...V,...(s.voice||{})};g('vLang').value=V.lang;g('vModel').value=V.model;g('vPin').checked=V.autoPin!==false;
+});
+api.onSettings(s=>{if(!g('rmList').contains(document.activeElement)){R=(s.reminders||[]).map(x=>({...x}));renderR()}});
+})()</script>
+</div></div>
+<button id="galBtn" style="position:fixed;right:12px;bottom:12px;padding:8px 12px;border:0;border-radius:8px;background:#3d7bff;color:#fff;cursor:pointer">🖼 Галерея</button><script>document.getElementById("galBtn").onclick=()=>api.openGallery()</script><script>(()=>{
+let closing=false;
+function closeMe(){if(closing)return;closing=true;document.getElementById('pop').classList.add('out');setTimeout(()=>api.closeSettings(),300)}
+document.getElementById('xClose').onclick=closeMe;api.onSettingsCloseReq(closeMe);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeMe()});
+})()</script></body></html>
